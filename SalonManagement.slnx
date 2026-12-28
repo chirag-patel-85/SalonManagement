@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/backend/">
+    <Project Path="backend/SalonManagement.Api/SalonManagement.Api.csproj" />
+    <Project Path="backend/SalonManagement.Application/SalonManagement.Application.csproj" />
+    <Project Path="backend/SalonManagement.Domain/SalonManagement.Domain.csproj" />
+    <Project Path="backend/SalonManagement.Infrastructure/SalonManagement.Infrastructure.csproj" />
+    <Project Path="backend/SalonManagement.SqliteMigrations/SalonManagement.SqliteMigrations.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SalonManagement.Api.Tests/SalonManagement.Api.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,98 @@
+# Functionality matrix
+
+This is the implementation contract for an independently hosted salon application. All names, fixtures, artwork, and assets are local to this project. No runtime dependency on another salon application's pages, images, data, or services is permitted.
+
+Status: **Implemented** means usable in this release and covered by focused tests; **Partial** identifies delivered core functions with remaining scope; **Planned** means documented only. A navigation placeholder does not count as implementation. Business rules marked **Confirm** need owner examples before development. Prior interface observations establish candidate scope, not verified accounting rules. Phase 2 implementation details and chosen scheduling rules are in [phase-2.md](phase-2.md).
+
+## Foundation and operational modules
+
+| ID | Module | Scope / actions | Data and dependencies | Phase | Status | Acceptance criteria / outstanding rules |
+|---|---|---|---|---|---|---|
+| F01 | Sign-in | Email/password, validation, failed-login feedback, password visibility | Identity users, password hashes, roles | 1 | Implemented | Valid login creates an HttpOnly cookie and revocable session; invalid input fails; repeated failures lock out account; no access tokens in browser storage. |
+| F02 | Session | Current user, expiry, logout, refresh restoration | WorkspaceSession, Identity security stamp | 1 | Implemented | Reload restores authenticated user; expired/revoked cookies return 401; logout invalidates replayed session cookie. |
+| F03 | Branch access | List assigned active branches; select/change branch | Branch, UserBranch, session | 1 | Implemented | A branch must be selected; unassigned/inactive branches return 403 even with a crafted request; selection persists per session. |
+| F04 | Workspace shell | Responsive navigation, account, branch context, module placeholders | Authentication and F03 | 1 | Implemented | Sign-in, selection, and workspace work on desktop/mobile; future features explicitly labelled as planned; no fabricated sales metrics. |
+| F05 | Audit foundation | Record successful login/logout and branch selection | AuditEvent | 1 | Implemented | Events record actor, UTC timestamp, action, and branch where applicable; no passwords or tokens logged. |
+| F06 | User administration | Invite/create users, deactivate, assign roles/branches, password recovery | Identity, UserBranch | 2 | Planned | Restrict to approved administrators; audit changes; confirm role permission matrix and invitation/email provider. |
+| F07 | Branch administration | Salon identity, contacts, currency/time zone, working hours, active status | Branch, BranchSettings | 2 | Planned | Changes respect branch permissions; inactive branch cannot be selected. Confirm one business versus multiple independent businesses. |
+| F08 | Service catalogue | Categories, duration, regular/member price, audience, rewards, website visibility | ServiceCategory, SalonService | 2 | Partial | Owner-managed categories/services, search, archive, unique branch codes and validated prices/durations implemented. Imports/exports and public website use remain planned. |
+| F09 | Providers | Profiles, working hours, specialties, commission, status | Employee; future CommissionRule | 2 / 6 | Partial | Branch profiles, same-day working hours/days, specialty, search and archive implemented. Future-booking protection enforced. Commissions, leave and optional login provisioning remain planned. |
+| F10 | Staff | Type/department, profiles, working hours, salary metadata | Employee; optional Identity user | 2 / 6 | Partial | Owner-managed Staff/Provider records, department, contact, working days/hours, active filters and archive implemented. Salary and application-user administration remain planned. |
+| F11 | Clients | Add/edit profile; search/filter, import/export, segmentation | Client | 2 | Partial | Branch-scoped profile CRUD/search/archive and normalized phone uniqueness implemented. Imports/exports and churn/defected segmentation remain planned. |
+| F12 | Client 360 | Visits, spend, feedback, membership, packages, wallet/rewards | Appointment, Enquiry; future transactional modules | 2–7 | Partial | Recent appointment and enquiry history with booking shortcut implemented. Spend, feedback, membership, packages and wallet/rewards await their source modules. |
+| F13 | Enquiries | Lead source/type, representative, response, follow-up, status | Enquiry, Client, AuditEvent | 2 | Partial | Create/edit/search, status/temperature/follow-up filters, representative, response and atomic conversion to a new/existing client implemented. Dedicated activity timeline and source/owner filters remain planned. |
+| F14 | Appointments | Client, source, multiple services/providers, time slots, notes/status | Appointment, AppointmentItem, Employee | 2 | Implemented | Create/detail/reschedule, server-calculated snapshots, availability checks, provider/client conflict rejection, idempotency, concurrency and lifecycle implemented; UTC storage with branch-local display. Payments/advances belong to Phase 3. |
+| F15 | Calendar | List/day/week/month, provider columns, status indicators, navigation | Appointment projections | 2 | Implemented | Shared booking records, provider/status filters, date navigation and appointment detail/edit implemented; branch-local boundaries and mobile scroll regions verified. |
+| F16 | Web booking | Customer intake, availability, confirmation, history | Public API boundary, appointments | 2 | Planned | Confirm customer-facing scope, identification, abuse controls, cancellation, and payment integration before implementation. |
+| F17 | Billing | Services/products/packages/memberships, quantity, discounts, coupons, tax, notes | Invoice, InvoiceLine, TaxRule | 3 | Planned | Backend calculates totals; immutable issued price/tax snapshots; Confirm rounding, discount precedence, numbering and tax examples. |
+| F18 | Collections | Split/partial payments, advances, dues, receipts, transaction reference | Payment, PaymentAllocation | 3 | Planned | Payment totals and allocations reconcile; duplicate submission safe; payment-mode label is not a payment-gateway integration. |
+| F19 | Corrections | Void/refund/credit adjustments | InvoiceAdjustment, Payment reversal | 3 | Planned | Confirm workflow and approvals; preserve issued document history; balance adjustments rather than destructive deletion. |
+| F20 | Invoice output | Preview, print/PDF, receipt delivery | Issued invoice snapshots | 3 | Planned | Printed totals match API totals; layout and numbering agreed; delivery channel consent verified. |
+| F21 | Product catalogue | Units, volume, barcode, MRP, sale prices, rewards | Product, Unit, BranchProduct | 4 | Planned | Base-unit conversion and decimal precision agreed; duplicate barcode handling; import validation. |
+| F22 | Vendors | Contacts, GST/tax reference, purchase history, balances | Vendor, Purchase | 4 | Planned | Branch access; deterministic vendor balance from purchases and payments. |
+| F23 | Stock receipt | Purchase invoice, batch, expiry, costs, tax, shipping, payments | Purchase, PurchaseLine, StockLot | 4 | Planned | Receipt posts one inventory movement; retry safe; quantities/prices validated. |
+| F24 | Stock/current history | Availability, lots, movement history, low-stock alerts | InventoryMovement, StockLot | 4 | Planned | Opening + receipts − sales − usage ± adjustments = closing; no silent negative stock. |
+| F25 | Salon consumption | Issue/use product against provider/service; remarks | InventoryMovement, Employee, InvoiceLine | 4 | Planned | Deduction uses base units and records actor/source; correct with reversal movement. |
+| F26 | Branch transfers | Transfer products/provider/staff | Transfer, TransferLine, EmployeeBranch | 4 | Planned | Confirm receipt/dispatch steps; paired movement entries; permission to both branches. |
+| F27 | Expenses | Date/type, recipient, amount, payment mode, notes, list/export | Expense, Payment | 4 | Planned | No double-counted expense/payment; corrections audited. |
+| F28 | Coupons | Amount/percent, minimum bill, max benefit, validity, per-client limit | Coupon, CouponRedemption | 3 / 5 | Planned | Core bill application in 3; advanced promotion rules in 5. Confirm stacking and reward interaction. |
+| F29 | Packages | Compose services/quantities, sale, expiry, redemption | PackageDefinition, ClientPackage, PackageRedemption | 5 | Planned | Redemption never exceeds entitlement; snapshot terms at sale; Confirm duration versus fixed expiry. |
+| F30 | Membership | Sale, duration, discounts, thresholds, rewards boost | MembershipDefinition, ClientMembership | 5 | Planned | Confirm purchase versus automatic eligibility, renewal, expiry, and conflicting benefits. |
+| F31 | Wallet | Recharge, expiry, debit, receipt/history | WalletEntry, Payment | 5 | Planned | Ledger sum is authoritative; concurrency-safe debit; expiry/refund rules agreed; never edit balance directly. |
+| F32 | Reward points | Earn/redeem, conversion, max redemption, referrals | RewardEntry, RewardRule, Referral | 5 | Planned | Record rule/rounding snapshot per transaction; prevent double accrual and overspending. |
+| F33 | Follow-up centre | Birthdays, anniversaries, enquiry, dues, low stock, irregular clients | Read models across modules | 5 | Planned | Confirm horizons and irregular-client definition; branch-aware lists with controlled messaging. |
+| F34 | Reminders | Service interval, birthday/anniversary, appointment, expiry, dues | ReminderRule, NotificationJob | 5 | Planned | Time-zone-aware schedules, deduplication, consent, retry and delivery status; use test recipients first. |
+| F35 | Feedback | Capture ratings/comments, moderation, export | Feedback | 7 | Planned | UTF-8/emoji round trip; Confirm rating scale, visibility, moderation and invitation flow. |
+| F36 | Attendance | In/out, employee selection, month/year reports | AttendanceEvent, Employee | 6 | Planned | Confirm overnight shifts, corrections, holidays and biometric integration scope. |
+| F37 | Salary | Salary entries, advances, comments/history | SalaryEntry, Employee, Payment | 6 | Planned | Recording is distinct from automated payroll; Confirm salary calculation and statutory scope. |
+| F38 | Commission | Provider/item rules, calculated earnings/history | CommissionRule, CommissionEntry | 6 | Planned | Confirm gross/net base, split-provider allocation, refund effects, package/member handling. |
+| F39 | Settings | Holidays, reward conversion, reminder toggles, billing settings | BranchSettings, Rule versions | 2–6 | Planned | Version calculation settings; never rewrite historical invoice/ledger values. |
+| F40 | Legacy self-assessment | Potential assessment form/register | Restricted records if retained | 8 decision | Planned / scope decision | Confirm whether required at all; default backlog only; agree purpose, retention, and access before collecting sensitive answers. |
+
+## Reporting catalogue
+
+All report screens below are **Planned**, Phase **7**, with supporting reconciliation work built alongside transaction modules. Reports must enforce branch permissions on both screen and export; use date boundaries in the branch time zone; distinguish invoiced revenue, collections, advances, wallet/rewards and outstanding dues; and match fixtures to the smallest currency/base unit. Export formats and maximum date ranges remain to be agreed.
+
+| ID | Report | Filters / measures |
+|---|---|---|
+| R01 | Daily report | Date; item-type revenue, tax/discount, advances, dues, receipts, payment modes. |
+| R02 | Day summary | Date; sales categories and totals. |
+| R03 | Billing report | Date, provider, service; invoice, client, amount, paid/due, items, user. |
+| R04 | Enquiry report | Date, type/source/status/representative; lead follow-up and conversion. |
+| R05 | Provider report | Date, provider, item type; sales, allocated services and commission. |
+| R06 | Received pending payments | Receipt date, invoice/client, method and amount. |
+| R07 | History | Appointment, invoice and wallet activity; searchable views. |
+| R08 | Balance report | Date/payment mode; agreed opening/closing and movement definitions. |
+| R09 | Additional report index | Navigation to detailed reports; no separate financial calculation. |
+| R10 | Attendance report | Employee type, person, month/year, in/out and adjustments. |
+| R11 | SMS history | Date, recipient, sender, content, credits, status, delivery timestamp. |
+| R12 | Sales report | Revenue by item type, tax, discount, advances; agree revenue recognition. |
+| R13 | Employee performance | Date/employee; targets and metrics require confirmation. |
+| R14 | Job card | Date/provider; client, services, quantity, value, collected revenue definition. |
+| R15 | Collection report | Date/invoice; receipts by payment mode and allocation. |
+| R16 | Expense report | Date/type/method; recipient, actor, amount, notes. |
+| R17 | GST/tax report | Date/invoice; taxable bases and inclusive/exclusive tax components. |
+| R18 | Service sales | Date/category; paid/package counts, discounts and revenue. |
+| R19 | Product purchase | Date/vendor; quantities, cost, shipping, discounts, tax, paid/due. |
+| R20 | Product sales | Date/product/client; quantities, value, tax, payment, provider/seller. |
+| R21 | Product usage | Date/client/product/provider/source; stock lot, base quantity and unit. |
+| R22 | Membership report | Date/type/client; sale, amount, validity and status. |
+| R23 | Upsell report | Date/client/provider; attribution definition must be agreed. |
+| R24 | Wallet recharge | Date/client/method; cash received versus promotional credit and expiry. |
+
+## Phase 1 verification contract
+
+1. Fresh checkout restores/builds with documented .NET/Node versions and starts against local SQLite.
+2. Both development accounts authenticate; wrong credentials fail without exposing account existence.
+3. Before selection, protected workspace returns 409. Selection is an authenticated CSRF-protected action.
+4. Owner sees two branches; receptionist sees one. Crafted requests cannot select any other branch.
+5. Selection survives frontend reload and can change within the same authenticated session.
+6. Removing assignment or deactivating branch invalidates workspace access immediately.
+7. Expired, disabled-user, revoked and security-stamp-invalid sessions return 401. Logout revokes the server session.
+8. Missing CSRF token is rejected for mutations, including login; cookie never stored in JavaScript storage.
+9. UI shows useful loading/error states; form labels, keyboard focus, and mobile navigation are usable.
+10. SQL Server migration and schema script exist; runtime SQL Server verification is a separate environment check.
+
+## Decisions required for remaining phases
+
+Phase 2 uses branch-isolated clients and masters, Owner-only master changes, operational access for assigned staff, normalized phone deduplication and the scheduling lifecycle documented in phase-2.md. Capture examples for remaining tenancy/user administration, advanced schedules, public booking, tax/discount/rounding, invoice numbering/corrections, package/member eligibility, wallet/points, stock precision, payment gateways, notification providers and imports. Development uses synthetic data only.

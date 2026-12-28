@@ -1,0 +1,23 @@
+# Delivery plan
+
+## Phase 1 — Foundation (delivered)
+
+Deliverables: functionality matrix, initial full-domain data design, Identity/branch/session schema, SQL Server migration and schema script, working local database fixtures, responsive React sign-in/branch/workspace shell, API contract, automated tests, setup and CI.
+
+Acceptance: see the Phase 1 contract in [functionality-matrix.md](functionality-matrix.md). Release verification evidence is recorded in [verification.md](verification.md).
+
+## Subsequent phases
+
+Phase 2 operational scope (services, staff/providers, clients, enquiries, appointments and calendar) is implemented; see [phase-2.md](phase-2.md). Public booking and login-user administration from the broader roadmap remain explicit follow-on decisions, outside the requested operational release.
+
+| Phase | Scope | Exit condition |
+|---|---|---|
+| 2 | Master data, roles/user administration, clients, enquiries, appointments and calendar | A controlled lead-to-booking flow with schedule/branch permissions and reload persistence; clarify public booking scope. |
+| 3 | Billing, taxes, coupon application, advances, payments, invoices and corrections | Agreed examples reconcile; idempotent payment/issue flow; valid invoice and correction history. |
+| 4 | Products, vendors, receipts, inventory usage/transfers and expenses | Stock and vendor/expense balances reconcile to transaction fixtures. |
+| 5 | Packages, memberships, advanced promotion rules, wallets, rewards, referrals and reminders | Benefit/expiry/redemption rules tested together; approved test notifications only. |
+| 6 | Attendance, salary recording and commissions | Agreed attendance/commission calculations, correction history and reconciliation. |
+| 7 | Reporting, feedback and external integrations | Report/export parity, branch filtering, transactional reconciliation and provider delivery tracking. |
+| 8 | Migration, UAT, recovery, training and rollout | Approved opening balances, production SQL Server verification, restore rehearsal, business sign-off and staged deployment. |
+
+Security, accessibility, audit events and reconciliation are part of each phase. This is a full-scope roadmap; Phase 1 implements only the foundation. No vendor backend code, data, URLs, images or credentials are imported.

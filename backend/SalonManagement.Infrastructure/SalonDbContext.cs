@@ -1,0 +1,90 @@
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
+using SalonManagement.Domain;
+
+namespace SalonManagement.Infrastructure;
+
+public sealed class ApplicationUser : IdentityUser
+{
+    public string DisplayName { get; set; } = "";
+    public bool IsActive { get; set; } = true;
+}
+
+public sealed class UserBranch
+{
+    public required string UserId { get; set; }
+    public ApplicationUser User { get; set; } = null!;
+    public Guid BranchId { get; set; }
+    public Branch Branch { get; set; } = null!;
+}
+
+public sealed class WorkspaceSession
+{
+    public Guid Id { get; set; }
+    public required string UserId { get; set; }
+    public ApplicationUser User { get; set; } = null!;
+    public Guid? SelectedBranchId { get; set; }
+    public Branch? SelectedBranch { get; set; }
+    public DateTime CreatedAtUtc { get; set; }
+    public DateTime ExpiresAtUtc { get; set; }
+}
+
+public sealed class AuditEvent
+{
+    public long Id { get; set; }
+    public required string UserId { get; set; }
+    public Guid? BranchId { get; set; }
+    public required string Action { get; set; }
+    public DateTime OccurredAtUtc { get; set; } = DateTime.UtcNow;
+}
+
+public sealed class SalonDbContext(DbContextOptions<SalonDbContext> options)
+    : IdentityDbContext<ApplicationUser>(options)
+{
+    public DbSet<Branch> Branches => Set<Branch>();
+    public DbSet<UserBranch> UserBranches => Set<UserBranch>();
+    public DbSet<WorkspaceSession> WorkspaceSessions => Set<WorkspaceSession>();
+    public DbSet<AuditEvent> AuditEvents => Set<AuditEvent>();
+    public DbSet<ServiceCategory> ServiceCategories => Set<ServiceCategory>();
+    public DbSet<SalonService> Services => Set<SalonService>();
+    public DbSet<Employee> Employees => Set<Employee>();
+    public DbSet<Client> Clients => Set<Client>();
+    public DbSet<Enquiry> Enquiries => Set<Enquiry>();
+    public DbSet<Appointment> Appointments => Set<Appointment>();
+    public DbSet<AppointmentItem> AppointmentItems => Set<AppointmentItem>();
+
+    protected override void OnModelCreating(ModelBuilder builder)
+    {
+        base.OnModelCreating(builder);
+        OperationsModel.Configure(builder);
+        builder.Entity<ApplicationUser>().Property(x => x.DisplayName).HasMaxLength(120);
+        builder.Entity<Branch>(b =>
+        {
+            b.HasIndex(x => x.Code).IsUnique();
+            b.Property(x => x.Code).HasMaxLength(30);
+            b.Property(x => x.Name).HasMaxLength(120);
+            b.Property(x => x.Address).HasMaxLength(300);
+            b.Property(x => x.TimeZoneId).HasMaxLength(80);
+            b.Property(x => x.CurrencyCode).HasMaxLength(3);
+        });
+        builder.Entity<UserBranch>(b =>
+        {
+            b.HasKey(x => new { x.UserId, x.BranchId });
+            b.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Restrict);
+            b.HasOne(x => x.Branch).WithMany().HasForeignKey(x => x.BranchId).OnDelete(DeleteBehavior.Restrict);
+        });
+        builder.Entity<WorkspaceSession>(b =>
+        {
+            b.HasIndex(x => new { x.UserId, x.ExpiresAtUtc });
+            b.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
+            b.HasOne(x => x.SelectedBranch).WithMany().HasForeignKey(x => x.SelectedBranchId).OnDelete(DeleteBehavior.Restrict);
+        });
+        builder.Entity<AuditEvent>(b =>
+        {
+            b.Property(x => x.UserId).HasMaxLength(450);
+            b.Property(x => x.Action).HasMaxLength(80);
+            b.HasIndex(x => new { x.BranchId, x.OccurredAtUtc });
+        });
+    }
+}

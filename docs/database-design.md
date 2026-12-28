@@ -1,0 +1,122 @@
+# Initial database design
+
+## Current operational schema (Phase 2)
+
+Phase 2 adds ServiceCategories, Services, Employees, Clients, Enquiries, Appointments and AppointmentItems, plus Branches.ScheduleRevision. These are implemented tables, not just proposed entities. Composite branch/entity foreign keys prevent linking another branch's service, provider, client or category. Operational records have application-generated GUIDs, timestamps and optimistic Version tokens; appointment items preserve service/provider names, duration, price and UTC interval snapshots. Unique indexes cover branch/category name, branch/service code, branch/employee code, branch/client normalized phone and branch/booking request ID. See [Phase 2](phase-2.md) for transaction, version, range and status rules.
+
+The remaining broad domain proposal below remains a roadmap; it is not a claim that billing, loyalty, inventory or payroll tables already exist.
+
+## Identity and branch foundation (Phase 1)
+
+Entity Framework Core 11 with ASP.NET Core Identity. SQL Server is the deployment provider; SQLite is a zero-service Development/Testing provider. SQL Server and SQLite use separate migration assemblies. Phase 2 adopts recognized Phase 1 EnsureCreated databases into the SQLite baseline and upgrades them non-destructively; do not recreate an existing development database.
+
+| Table | Key | Important columns / relationships |
+|---|---|---|
+| AspNetUsers | string Id | Identity password hash/stamp, normalized email/name, lockout counters; DisplayName (120), IsActive. Unique normalized username and required unique-email behavior through Identity. |
+| AspNetRoles | string Id | Role name/normalized name; Owner and Receptionist development fixtures. |
+| AspNetUserRoles / Claims / Logins / Tokens / RoleClaims | Identity defaults | Framework-managed relationships. No custom cryptography or plaintext passwords. |
+| Branches | Guid Id | Unique Code (30), Name (120), Address (300), TimeZoneId (80), CurrencyCode (3), IsActive, CreatedAtUtc. |
+| UserBranches | (UserId, BranchId) | Assignment only. Restrictive foreign keys to user and branch. Owner role does not bypass assignment checks. |
+| WorkspaceSessions | Guid Id | UserId FK, nullable SelectedBranchId FK, CreatedAtUtc, ExpiresAtUtc. User/expiry index. Selection belongs to this session, so different browsers may work in different branches. |
+| AuditEvents | long Id | UserId (450), optional BranchId, Action (80), OccurredAtUtc; branch/time index. Actor/branch identifiers intentionally retained as historical values without cascading-delete FKs. No passwords, message bodies or tokens. |
+
+```mermaid
+erDiagram
+  AspNetUsers ||--o{ AspNetUserRoles : has
+  AspNetRoles ||--o{ AspNetUserRoles : grants
+  AspNetUsers ||--o{ UserBranches : assigned
+  Branches ||--o{ UserBranches : contains
+  AspNetUsers ||--o{ WorkspaceSessions : opens
+  Branches o|--o{ WorkspaceSessions : selected
+```
+
+### Session and branch integrity
+
+- The Identity application cookie contains user identity, roles/stamp and an opaque workspace-session ID. It is HttpOnly, SameSite Strict, eight hours, and Secure outside local Development/Testing. No authentication material goes into localStorage/sessionStorage.
+- Every authenticated request checks active user, Identity security stamp and live session/expiry. Logout deletes the session; replaying its cookie cannot restore it.
+- `GET /api/branches` returns only active branches assigned to that user. A stored selection is not proof of authorization: selection and workspace access query assignments again.
+- A session may have no selection. The workspace endpoint returns 409 until a valid branch is selected. A revoked/inactive selected branch returns 403. `me` returns no selected branch when access is unavailable.
+- Audit records are written with successful login/logout/selection. Operational audit query/export, retention cleanup, expired-session cleanup and user administration are later-phase work.
+- Phase 1 defines role claims but exposes no role-management API. Branch assignment is the operative access boundary. Future privileged actions must use explicit authorization policies.
+
+## Planned operational model — not yet created
+
+The following design is a starting proposal for later migrations. Implement each domain as its phase is delivered; do not confuse these proposed tables with currently available APIs.
+
+```mermaid
+erDiagram
+  Branches ||--o{ BranchServices : offers
+  Services ||--o{ BranchServices : configured
+  ServiceCategories ||--o{ Services : groups
+  Clients ||--o{ ClientBranches : visits
+  Branches ||--o{ ClientBranches : serves
+  Employees ||--o{ EmployeeBranches : works
+  Branches ||--o{ EmployeeBranches : assigns
+  Clients ||--o{ Enquiries : contacts
+  Branches ||--o{ Appointments : schedules
+  Clients ||--o{ Appointments : books
+  Appointments ||--|{ AppointmentItems : contains
+  Services ||--o{ AppointmentItems : reserves
+  Employees ||--o{ AppointmentItems : provides
+  Clients ||--o{ Invoices : billed
+  Branches ||--o{ Invoices : issues
+  Invoices ||--|{ InvoiceLines : contains
+  InvoiceLines ||--o{ InvoiceLineProviders : allocates
+  Employees ||--o{ InvoiceLineProviders : earns
+  Payments ||--o{ PaymentAllocations : allocates
+  Invoices ||--o{ PaymentAllocations : settles
+  Vendors ||--o{ Purchases : supplies
+  Purchases ||--|{ PurchaseLines : contains
+  Products ||--o{ PurchaseLines : receives
+  PurchaseLines ||--o{ StockLots : creates
+  StockLots ||--o{ InventoryMovements : moves
+  Clients ||--o{ ClientPackages : owns
+  PackageDefinitions ||--o{ ClientPackages : sold
+  ClientPackages ||--o{ PackageRedemptions : consumes
+  Clients ||--o{ ClientMemberships : holds
+  MembershipDefinitions ||--o{ ClientMemberships : grants
+  Clients ||--o{ WalletEntries : owns
+  Clients ||--o{ RewardEntries : earns
+```
+
+### Proposed entities and constraints
+
+| Domain | Proposed entities and important fields | Integrity / business decisions |
+|---|---|---|
+| Branch settings | BranchSettings, Holiday, BranchOpeningHour | Settings scoped by branch; version financial rules; IANA time zones. Confirm tax jurisdiction. |
+| Clients | Client, ClientBranch, ClientConsent | Contact/profile, normalized phone/email, optional DOB/anniversary, source, assigned provider. Confirm global versus branch visibility and duplicate policy. Consent separate per channel/purpose. |
+| Services | ServiceCategory, Service, BranchService | Unique service code; duration; regular/member price, reward rule, audience, active flag. Prices branch-specific where required. |
+| Employees | Employee, EmployeeBranch, ProviderSchedule, Department | Type (staff/provider), working hours, joining date, optional UserId login, salary/commission rules. Private documents stored outside web root via authorized access. |
+| Enquiries | Enquiry, EnquiryActivity | BranchId, optional ClientId, contact snapshot, type/source, follow-up, assigned user, lifecycle and comments. Preserve change history. |
+| Booking | Appointment, AppointmentItem | BranchId, ClientId, source/status; service/provider/start/end per item; duration/price snapshots. Composite tenant/branch validation. Confirm overlapping resources and transitions. |
+| Billing | Invoice, InvoiceLine, InvoiceLineTax, InvoiceLineProvider, InvoiceAdjustment | BranchId, ClientId, unique branch/series/number, status, issued timestamp, item description/type and immutable price/discount/tax snapshots. Issued lines append/reverse rather than overwrite. |
+| Payments | Payment, PaymentAllocation, PaymentReversal | Branch, client/vendor, currency, amount, method, reference, received timestamp, idempotency key. Allocate to invoices or purchases; retain unallocated advance. Prevent over-allocation in transaction. |
+| Coupons | Coupon, CouponRedemption | Rule/validity/minimum bill/max benefit/per-client count; unique redemption tied to issued invoice. Confirm stacking rules. |
+| Products | Unit, Product, BranchProduct | SKU/barcode, base unit, package-volume conversion, price, reorder point, active. Enforce positive conversion factor. |
+| Purchasing | Vendor, Purchase, PurchaseLine, StockLot | Branch, vendor invoice, receipt time, unit/base quantities, batch/expiry, costs, tax, shipping and payments. Prevent duplicate vendor invoice where policy requires. |
+| Inventory | InventoryMovement, Transfer, TransferLine | Signed base quantity, lot, branch, kind/source, actor/time, reversal link, idempotency key. Paired branch movements for transfers. Reconcile projection to movement sum. |
+| Packages | PackageDefinition, PackageItem, ClientPackage, PackageRedemption | Snapshot purchased terms, service entitlements, start/expiry, quantity consumed, originating invoice. Conditional atomic redemption. |
+| Membership | MembershipDefinition, ClientMembership | Terms snapshot, thresholds, period, discounts and rewards boost. Confirm eligibility, renewal and priority. |
+| Wallet/rewards | WalletEntry, RewardEntry, RewardRule, Referral | Signed movement, source, rule snapshot, expiry, reversal. Client/currency ledger; base units for points agreed. Concurrency-safe debit; no editable balance column as authority. |
+| Operating costs | ExpenseType, Expense, SalaryEntry | Branch/date/type, amount, recipient/employee, paid-by user, payment relation and notes. Avoid counting payment and expense twice. |
+| Attendance/commission | AttendanceEvent, AttendanceAdjustment, CommissionRule, CommissionEntry | Employee/branch/time, correction trail, applied calculation snapshot and invoice allocation. Payroll/statutory features require separate scope. |
+| Communication | ReminderRule, NotificationJob, NotificationAttempt, Feedback | Branch/client/channel, consent, scheduled time, idempotency key, status/retry, provider reference; UTF-8 rating/review capture and moderation. |
+
+### Shared design rules
+
+1. Use GUID identifiers for business entities and UTC `datetime2` timestamps on SQL Server. Store an explicit branch time zone for local-day filters. Currency is explicit per financial document.
+2. Use `decimal(19,4)` for money/rates at calculation boundaries and `decimal(19,6)` for base-unit quantities; define invoice rounding to currency minor units before billing ships. Never use floating point for authoritative totals.
+3. Mutable transactional aggregates get SQL Server rowversion concurrency tokens. Guard negative stock, conflicting bookings and ledger debits inside transactions with appropriate constraints/locking. A UI check alone is insufficient.
+4. Every branch-owned row has required BranchId and a branch/date index. Composite keys/FKs or equivalent application checks prevent linking rows from different branches. Confirm business-level tenancy before implementing global client/product sharing.
+5. Posted invoices, payments, inventory, wallet and reward entries retain historical snapshots. Corrections use reversal/adjustment rows. Restrict cascading deletion of business records.
+6. Unique indexes cover branch document numbers, normalized master codes and idempotency keys. Exact external-reference uniqueness depends on business examples.
+7. Report models are projections over transactional truth. Cash collection, invoice revenue, wallet liability, reward redemption and appointment advance are different measures.
+8. Add outbox processing with notifications so committed business events do not depend on a successful external send. No live messaging provider is configured in Phase 1.
+
+## Migration policy
+
+- `backend/SalonManagement.Api/Migrations` holds the Phase 1 SQL Server migration and model snapshot.
+- `docs/schema/phase-1-sqlserver.sql` is an idempotent deployment script generated from the migration; it contains schema only, no user credentials or production data.
+- Development SQLite is migrated on Development startup, with data fixtures added only when `DevelopmentSeed:Enabled=true`. Existing passwords are not reset. SQLite's separate migration project preserves provider-specific schema/history; legacy Phase 1 adoption is described in phase-2.md.
+- Non-Development startup neither creates/seeds a database nor runs migrations. Apply reviewed migrations as a deployment step using a suitably privileged deployment identity; runtime identity should have only needed data access.
+- SQL Server connectivity and migration application must be validated against a provisioned server before deployment. Unit/integration tests use disposable SQLite, so they do not prove SQL Server-specific behavior.
