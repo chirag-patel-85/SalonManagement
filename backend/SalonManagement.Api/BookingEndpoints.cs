@@ -98,6 +98,7 @@ internal static class BookingEndpoints
             var category = await Find<ServiceCategory>(db, branch.Id, service.CategoryId);
             var provider = await Find<Employee>(db, branch.Id, requested.ProviderId);
             Check(service.IsActive && category.IsActive, "Choose an active service and category.");
+            Check(service.DurationMinutes > 0, "This service has no scheduling duration. Set a positive duration before booking it.", 409);
             Check(provider.IsActive && provider.Kind == "Provider", "Choose an active service provider.");
             var start = requested.StartsAt.UtcDateTime;
             var end = start.AddMinutes(service.DurationMinutes);

@@ -1,10 +1,14 @@
-# Initial database design
+# Database design
 
 ## Current operational schema (Phase 2)
 
 Phase 2 adds ServiceCategories, Services, Employees, Clients, Enquiries, Appointments and AppointmentItems, plus Branches.ScheduleRevision. These are implemented tables, not just proposed entities. Composite branch/entity foreign keys prevent linking another branch's service, provider, client or category. Operational records have application-generated GUIDs, timestamps and optimistic Version tokens; appointment items preserve service/provider names, duration, price and UTC interval snapshots. Unique indexes cover branch/category name, branch/service code, branch/employee code, branch/client normalized phone and branch/booking request ID. See [Phase 2](phase-2.md) for transaction, version, range and status rules.
 
-The remaining broad domain proposal below remains a roadmap; it is not a claim that billing, loyalty, inventory or payroll tables already exist.
+## Current billing schema (Phase 3)
+
+Invoices, InvoiceLines, PaymentReceipts and PaymentAllocations are implemented. Branches adds InvoiceSequence and ReceiptSequence. Money uses integer minor units; invoice identity/price snapshots become immutable on issue. Composite branch foreign keys, request-key/number uniqueness, version tokens and serializable branch transactions enforce collection and allocation integrity. Corrections retain documents and mark allocations reversed. See [Phase 3](phase-3.md) for the calculation, ledger, migration and API rules.
+
+The remaining broad domain proposal below remains a roadmap; loyalty, inventory and payroll tables are not implemented. Where the proposal differs from the implemented billing tables, the Phase 3 schema and EF migrations are authoritative.
 
 ## Identity and branch foundation (Phase 1)
 
@@ -120,3 +124,7 @@ erDiagram
 - Development SQLite is migrated on Development startup, with data fixtures added only when `DevelopmentSeed:Enabled=true`. Existing passwords are not reset. SQLite's separate migration project preserves provider-specific schema/history; legacy Phase 1 adoption is described in phase-2.md.
 - Non-Development startup neither creates/seeds a database nor runs migrations. Apply reviewed migrations as a deployment step using a suitably privileged deployment identity; runtime identity should have only needed data access.
 - SQL Server connectivity and migration application must be validated against a provisioned server before deployment. Unit/integration tests use disposable SQLite, so they do not prove SQL Server-specific behavior.
+
+## Expenses and import history
+
+Expenses stores date/type, positive integer minor-unit amount, payment label, recipient, historical payer, description, branch currency and current recording actor. It retains source system/ID, file/row, source timestamp and raw-column metadata. ExpenseImportBatches stores parsed previews, warnings, actor, expiry basis, confirmation selection and counts. Both use branch GUID keys/versioning and restrictive composite branch foreign keys; source identity and request IDs are unique per branch. Financial collection tables are not mutated by expense entry. See expenses.md for import semantics and limits.

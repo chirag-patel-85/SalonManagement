@@ -20,6 +20,7 @@ internal static class OperationsModel
             b.Property(x => x.Name).HasMaxLength(100);
             b.Property(x => x.NormalizedName).HasMaxLength(100);
             b.HasIndex(x => new { x.BranchId, x.NormalizedName }).IsUnique();
+            b.HasOne(x => x.ImportBatch).WithMany().HasForeignKey(x => new { x.BranchId, x.ImportBatchId }).HasPrincipalKey(x => new { x.BranchId, x.Id }).OnDelete(DeleteBehavior.Restrict);
         });
         builder.Entity<SalonService>(b =>
         {
@@ -30,6 +31,10 @@ internal static class OperationsModel
             b.Property(x => x.Price).HasPrecision(19, 4);
             b.Property(x => x.MembershipPrice).HasPrecision(19, 4);
             b.HasIndex(x => new { x.BranchId, x.Code }).IsUnique();
+            b.Property(x => x.SourceSystem).HasMaxLength(80);
+            b.Property(x => x.SourceRecordId).HasMaxLength(200);
+            b.HasIndex(x => new { x.BranchId, x.SourceSystem, x.SourceRecordId }).IsUnique().HasFilter("[SourceRecordId] IS NOT NULL");
+            b.HasOne(x => x.ImportBatch).WithMany().HasForeignKey(x => new { x.BranchId, x.ImportBatchId }).HasPrincipalKey(x => new { x.BranchId, x.Id }).OnDelete(DeleteBehavior.Restrict);
             b.HasOne(x => x.Category).WithMany().HasForeignKey(x => new { x.BranchId, x.CategoryId })
                 .HasPrincipalKey(x => new { x.BranchId, x.Id }).OnDelete(DeleteBehavior.Restrict);
         });
@@ -45,6 +50,13 @@ internal static class OperationsModel
             b.Property(x => x.Speciality).HasMaxLength(120);
             b.Property(x => x.WorkingDays).HasMaxLength(20);
             b.HasIndex(x => new { x.BranchId, x.Code }).IsUnique();
+        });
+        builder.Entity<ServiceImportBatch>(b =>
+        {
+            b.ToTable("ServiceImportBatches");
+            b.Property(x => x.FileName).HasMaxLength(150);
+            b.Property(x => x.UserId).HasMaxLength(450);
+            b.HasIndex(x => new { x.BranchId, x.CommitRequestId }).IsUnique().HasFilter("[CommitRequestId] IS NOT NULL");
         });
         builder.Entity<Client>(b =>
         {

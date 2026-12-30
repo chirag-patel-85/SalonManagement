@@ -22,7 +22,7 @@ The Vite development server proxies `/api` to the local backend. Built frontend 
 | POST /api/auth/logout | Session + CSRF | Deletes server session and expires cookie; 204. |
 | GET /openapi/v1.json | Development only | Generated OpenAPI contract. |
 
-Errors use HTTP statuses and Problem Details; operational field-validation failures include a field-error map. Auth failures return statuses rather than HTML redirects. API responses are `no-store`. Phase 2 operational CRUD/calendar contracts are documented in [phase-2.md](phase-2.md). Registration, password reset and login-user administration remain later scope.
+Errors use HTTP statuses and Problem Details; operational field-validation failures include a field-error map. Auth failures return statuses rather than HTML redirects. API responses are `no-store`. Phase 2 operational CRUD/calendar contracts are documented in [phase-2.md](phase-2.md). Phase 3 invoices, receipts, advances and dues use the same session/branch/CSRF boundary; their contracts and transactional rules are in [phase-3.md](phase-3.md). Registration, password reset and login-user administration remain later scope.
 
 ## Security and deployment assumptions
 

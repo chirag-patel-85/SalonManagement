@@ -37,14 +37,7 @@ internal static class OperationsEndpoints
         routes.MapPost("/categories", (CategoryInput input, HttpContext c, SalonDbContext db) => SaveCategory(null, input, c, db)).RequireAuthorization(p => p.RequireRole(Roles.Owner));
         routes.MapPut("/categories/{id:guid}", (Guid id, CategoryInput input, HttpContext c, SalonDbContext db) => SaveCategory(id, input, c, db)).RequireAuthorization(p => p.RequireRole(Roles.Owner));
 
-        routes.MapGet("/services", async (string? q, bool? active, int? page, int? pageSize, HttpContext c, SalonDbContext db) =>
-        {
-            var query = db.Services.Include(x => x.Category).Where(x => x.BranchId == Branch(c).Id);
-            if (active is not null) query = query.Where(x => x.IsActive == active);
-            if (!string.IsNullOrWhiteSpace(q)) { var text = q.Trim().ToUpperInvariant(); query = query.Where(x => x.Name.ToUpper().Contains(text) || x.Code.Contains(text) || x.Category.Name.ToUpper().Contains(text)); }
-            var (number, size) = Paging(page, pageSize);
-            return Results.Ok(new PageResult<object>((await query.OrderBy(x => x.Name).Skip((number - 1) * size).Take(size).ToListAsync()).Select(ServiceView).ToList(), await query.CountAsync(), number, size));
-        });
+        routes.MapGet("/services", ServiceManagementEndpoints.List);
         routes.MapGet("/services/{id:guid}", async (Guid id, HttpContext c, SalonDbContext db) =>
         {
             var item = await db.Services.Include(x => x.Category).FirstOrDefaultAsync(x => x.Id == id && x.BranchId == Branch(c).Id);
@@ -100,22 +93,25 @@ internal static class OperationsEndpoints
         routes.MapPut("/enquiries/{id:guid}", (Guid id, EnquiryInput input, HttpContext c, SalonDbContext db) => SaveEnquiry(id, input, c, db));
         routes.MapPost("/enquiries/{id:guid}/convert", ConvertEnquiry);
         BookingEndpoints.Map(routes);
+        ServiceManagementEndpoints.Map(routes);
     }
 
     private static async Task<IResult> SaveCategory(Guid? id, CategoryInput input, HttpContext c, SalonDbContext db)
     {
         Validate(input);
+        await using var transaction = await LockSchedule(db, Branch(c).Id);
         var item = id is null ? new ServiceCategory { BranchId = Branch(c).Id } : await Find<ServiceCategory>(db, Branch(c).Id, id.Value);
         if (id is not null) Version(item, input.Version);
         if (!input.IsActive) Check(!await db.Services.AnyAsync(x => x.CategoryId == item.Id && x.BranchId == item.BranchId && x.IsActive), "Archive or move active services before archiving their category.", 409);
         item.Name = Clean(input.Name); item.NormalizedName = item.Name.ToUpperInvariant(); item.IsActive = input.IsActive; Touch(item);
         if (id is null) db.ServiceCategories.Add(item);
-        Audit(db, c, id is null ? "category.created" : "category.updated"); await db.SaveChangesAsync();
+        Audit(db, c, id is null ? "category.created" : "category.updated"); await db.SaveChangesAsync(); await transaction.CommitAsync();
         return id is null ? Results.Created($"/api/operations/categories/{item.Id}", item) : Results.Ok(item);
     }
     private static async Task<IResult> SaveService(Guid? id, ServiceInput input, HttpContext c, SalonDbContext db)
     {
         Validate(input); Choice(input.Audience, "Everyone", "Men", "Women");
+        Check(decimal.Round(input.Price, 4) == input.Price && decimal.Round(input.MembershipPrice, 4) == input.MembershipPrice, "Service prices support at most four decimal places.");
         await using var transaction = await LockSchedule(db, Branch(c).Id);
         var category = await Find<ServiceCategory>(db, Branch(c).Id, input.CategoryId);
         Check(!input.IsActive || category.IsActive, "Select an active service category.");
@@ -124,7 +120,7 @@ internal static class OperationsEndpoints
         item.Name = Clean(input.Name); item.Code = Clean(input.Code).ToUpperInvariant(); item.CategoryId = category.Id; item.Category = category;
         item.DurationMinutes = input.DurationMinutes; item.Price = input.Price; item.MembershipPrice = input.MembershipPrice; item.RewardPoints = input.RewardPoints;
         item.Audience = input.Audience; item.HideOnWebsite = input.HideOnWebsite; item.IsActive = input.IsActive; Touch(item);
-        if (id is null) db.Services.Add(item);
+        if (id is null) { item.SourceRecordId = item.Id.ToString(); db.Services.Add(item); }
         Audit(db, c, id is null ? "service.created" : "service.updated"); await db.SaveChangesAsync(); await transaction.CommitAsync();
         return id is null ? Results.Created($"/api/operations/services/{item.Id}", ServiceView(item)) : Results.Ok(ServiceView(item));
     }
@@ -195,7 +191,7 @@ internal static class OperationsEndpoints
         return Results.Ok(new { enquiry = EnquiryView(item), client });
     }
 
-    private static object ServiceView(SalonService x) => new { x.Id, x.BranchId, x.Version, x.IsActive, x.Name, x.Code, x.CategoryId, categoryName = x.Category?.Name, x.DurationMinutes, x.Price, x.MembershipPrice, x.RewardPoints, x.Audience, x.HideOnWebsite };
+    internal static object ServiceView(SalonService x) => new { x.Id, x.BranchId, x.Version, x.IsActive, x.Name, x.Code, x.CategoryId, categoryName = x.Category?.Name, x.DurationMinutes, x.Price, x.MembershipPrice, x.RewardPoints, x.Audience, x.HideOnWebsite, x.SourceSystem, x.SourceRecordId, x.ImportBatchId };
     private static object EmployeeView(Employee x) => new { x.Id, x.BranchId, x.Version, x.IsActive, x.Name, x.Code, x.Kind, x.Phone, x.Email, x.Department, x.Speciality, x.StartMinute, x.EndMinute, x.WorkingDays, x.JoinedOn };
     private static object EnquiryView(Enquiry x) => new { x.Id, x.BranchId, x.Version, x.Name, x.Phone, x.Email, x.Subject, x.Temperature, x.Status, x.Source, x.Response, x.FollowUpOn, x.AssignedEmployeeId, assignedEmployeeName = x.AssignedEmployee?.Name, x.ClientId };
 }

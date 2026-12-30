@@ -33,3 +33,7 @@ Source: `frontend/src/design-system.css`. Default body 16px / 1.5 line height, o
 - Show loading and disabled state during saves, retain server conflict messages, and offer availability check before saving without pretending it reserves a slot.
 - Status text is always present. Motion respects reduced-motion preference and is never needed for correctness.
 - Test at 375px phone, 768px tablet and desktop widths. This release is light theme only; no unverified dark theme is advertised.
+
+## Selection controls (user preference)
+
+Use a native dropdown only for a short, stable set of options (typically ten or fewer), such as payment method, status or discount type. Use searchable autocomplete for dynamic or potentially large collections such as clients, services, employees and invoices, even when development fixtures contain only a few records. Search the server with debounce and bounded suggestions rather than loading/truncating a whole directory. Keep the persisted record ID separate from typed text, require an actual selection, retain existing selections in edit/locked documents, and support keyboard navigation, loading, errors and no-match feedback.

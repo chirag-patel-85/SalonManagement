@@ -1,5 +1,6 @@
 import { ArrowRight, CalendarDays, ClipboardList, Plus, Users } from 'lucide-react';
 import Catalogue from './Catalogue.jsx';
+import Services from '../services/Services.jsx';
 import Bookings from './Bookings.jsx';
 import { Badge, Busy, ErrorBox, money, timeLabel, useRemote } from './shared.jsx';
 import './operations.css';
@@ -16,6 +17,7 @@ function Dashboard({ session }) {
 }
 
 export default function OperationsContent({ moduleId, session }) {
+  if (moduleId === 'services') return <Services key={session.selectedBranch.id} session={session} />;
   if (moduleId === 'dashboard') return <Dashboard session={session} />;
   if (moduleId === 'calendar' || moduleId === 'appointments') return <Bookings key={`${moduleId}-${session.selectedBranch.id}`} session={session} calendar={moduleId === 'calendar'} />;
   return <Catalogue key={`${moduleId}-${session.selectedBranch.id}`} session={session} kind={moduleId} />;

@@ -1,0 +1,10 @@
+.autocomplete-field { position:relative; min-width:0; }
+.autocomplete-hint { font-size:12px; color:var(--color-muted-foreground); line-height:1.5; }
+.autocomplete-popup { position:absolute; z-index:12; top:100%; left:0; right:0; margin-top:4px; background:var(--color-surface); border:1px solid var(--border); border-radius:8px; box-shadow:0 8px 24px #242d3d24; overflow:hidden; }
+.autocomplete-popup ul { list-style:none; margin:0; padding:4px; max-height:240px; overflow-y:auto; overscroll-behavior:contain; }
+.autocomplete-popup li { display:flex; flex-direction:column; gap:4px; padding:12px; min-height:44px; border-radius:4px; cursor:pointer; overflow-wrap:anywhere; }
+.autocomplete-popup li strong { font-size:14px; font-weight:600; }
+.autocomplete-popup li span { font-size:12px; color:var(--color-muted-foreground); }
+.autocomplete-popup li:hover,.autocomplete-popup li.is-highlighted { background:var(--color-accent-surface); outline:2px solid var(--color-accent); outline-offset:-2px; }
+.autocomplete-popup li[aria-selected=true] { background:var(--color-success-surface); }
+.autocomplete-status { margin:0; padding:10px 12px; font-size:12px; color:var(--color-muted-foreground); border-top:1px solid var(--border); }

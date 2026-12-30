@@ -24,6 +24,8 @@ beforeEach(() => {
     if (path === '/api/session/branch') { selected = branches.find(x => x.id === JSON.parse(options.body).branchId); return json(selected); }
     if (path === '/api/workspace') return json({ branch: selected, status: 'foundation' });
     if (path === '/api/operations/summary') return json({ appointmentsToday: 0, activeClients: 1, enquiriesDue: 0, appointments: [] });
+    if (path.startsWith('/api/expenses/types')) return json([]);
+    if (path.startsWith('/api/expenses?')) return json({ items: [], total: 0, totalAmount: 0 });
     if (path === '/api/auth/logout') { signedIn = false; return new Response(null, { status: 204 }); }
     throw Error(`Unexpected request ${path}`);
   }));
@@ -82,7 +84,16 @@ it('clearly labels operational modules as planned', async () => {
   signedIn = true; selected = branches[0];
   render(<App />);
   await screen.findByRole('heading', { name: 'Hello, Alex.' });
-  await userEvent.click(screen.getByRole('link', { name: 'Billing', exact: true }));
-  expect(await screen.findByText('PLANNED FOR PHASE 3')).toBeInTheDocument();
+  await userEvent.click(screen.getByRole('link', { name: 'Products & stock', exact: true }));
+  expect(await screen.findByText('PLANNED FOR PHASE 4')).toBeInTheDocument();
   expect(screen.getByText(/isn’t available in the current foundation release/)).toBeInTheDocument();
+});
+
+it('opens Expenses as the first Add & Manage item', async () => {
+  signedIn = true; selected = branches[0]; render(<App />);
+  await screen.findByRole('heading', { name: 'Hello, Alex.' });
+  const actor = userEvent.setup(); await actor.click(screen.getByRole('button', { name: 'Add & Manage', exact: true }));
+  await actor.click(screen.getByRole('link', { name: 'Expenses', exact: true }));
+  expect(await screen.findByRole('heading', { name: 'Expenses', level: 1 })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Add expense' })).toBeInTheDocument();
 });

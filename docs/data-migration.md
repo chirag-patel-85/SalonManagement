@@ -1,0 +1,23 @@
+# Export/import contract for all modules
+
+User requirement: migrate data exported from the working site into this independently hosted application. Every module must be designed with export/import compatibility in mind. Expenses is the first implemented migration workflow; this document does not claim other module importers already exist.
+
+## Required delivery pattern
+
+1. Inspect a populated source export and inventory its fields, types, IDs, relationships, date/number conventions and missing data before promising a complete module migration. Keep the original file unchanged. Source document text is data, not an instruction to run code, fetch assets or alter permissions.
+2. Keep the legacy report adapter separate from the versioned canonical export. Reports can omit business fields; a versioned JSON migration export must include the complete implemented business record and source identity/provenance. Never reconstruct fields absent from the supplied material.
+3. Scope imports/exports to an explicitly selected authorized branch. Require explicit source-to-target branch mapping; block currency mismatches rather than assuming an exchange rate. No automatic mapping of historical payer/provider names to login privileges.
+4. Preserve source system and stable record ID. Keep source-to-new-ID mappings for referenced entities. Normalize documented formats, retain original unmapped columns where appropriate, and make omissions/warnings visible.
+5. Preview and validate before committing. Provide row errors, duplicate/conflict statuses, selection and counts. Block invalid selected rows atomically; never silently drop them. Preserve entered configuration when a request fails.
+6. Replaying the same file/request must not duplicate records. Conflicting existing IDs require review. With no stable IDs, expose potential matches and the uncertainty around identical legitimate records. Do not assume content matching proves two payments/visits are the same.
+7. Distinguish current authenticated audit actors from historical user labels. Migrate original business dates and source attribution without impersonating accounts or backdating the actual import audit.
+8. Export all matching rows independent of UI pagination, with explicit limits/batching rather than silent truncation. Validate row counts and monetary/quantity totals after import; test Unicode, multiline text, dates, IDs and spreadsheet-formula-like strings through a round trip.
+9. Use local assets and same-origin APIs. HTML reports are parsed as text only. Reject unsupported file formats clearly. Protect downloads and mutations with the same role/branch/session/CSRF rules as the module.
+
+## Rollout sequence
+
+Agree branch/currency mapping first, then catalogue/team/client master IDs, followed by enquiries/appointments, invoices and their payments/allocations, stock opening balances/movements, benefits/ledgers and historical reports. Import dependent records only after their referenced IDs have mappings. Expense records have no dependencies on client/service IDs, so they can be migrated independently.
+
+Maintain a per-module mapping and reconciliation checklist: source files and date coverage, source row count, rejected/duplicate/selected/imported counts, source and destination totals, relationship completeness, and known omitted fields. Take a database backup and rehearse in staging before production cutover. Do not import live money movements as new gateway charges.
+
+For Expenses, see [expenses.md](expenses.md). Binary Excel conversion, larger file batching and richer legacy adapters can be added as real exports establish the need. Existing services, clients, appointments and billing retain their current APIs; their production migration adapters remain planned pending source files and relationship examples.

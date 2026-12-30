@@ -1,0 +1,18 @@
+        <table class="table table-bordered no-margin">
+    		<thead>
+    			<tr>
+    				<th>Date</th>
+    				<th>Type</th>
+    				<th>Amount</th>
+    				<th>Payment mode</th>
+    				<th>Recipient</th>
+    				<th>Paid by</th>
+    			</tr>
+    		<thead>
+    		<tbody id="filterData">
+                        <tr>
+                    <td colspan="7" class="text-center">No result found</td>
+                </tr>
+                        </tbody>
+        </table>
+    

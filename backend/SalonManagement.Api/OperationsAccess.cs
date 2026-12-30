@@ -42,7 +42,7 @@ internal static class OperationsAccess
         catch (DbUpdateException e) when (e.InnerException is SqliteException { SqliteErrorCode: 19 } or SqlException { Number: 2601 or 2627 })
         { return Results.Problem(statusCode: 409, title: "A record with that code, name or phone already exists in this branch."); }
         catch (SqliteException e) when (e.SqliteErrorCode is 5 or 6)
-        { return Results.Problem(statusCode: 409, title: "The schedule is being updated. Please try again."); }
+        { return Results.Problem(statusCode: 409, title: "A branch update is in progress. Please try again."); }
         catch (SqlException e) when (e.Number == 1205)
         { return Results.Problem(statusCode: 409, title: "Another update is in progress. Please try again."); }
     }

@@ -13,7 +13,7 @@ const definitions = {
   services: {
     singular: 'service', defaults: { name: '', code: '', categoryId: '', durationMinutes: 30, price: 0, membershipPrice: 0, rewardPoints: 0, audience: 'Everyone', hideOnWebsite: false, isActive: true },
     fields: [text('name', 'Service name', { required: true, maxLength: 120 }), text('code', 'Service code', { required: true, maxLength: 30, pattern: '[A-Za-z0-9_-]+' }),
-      select('categoryId', 'Category', 'categories', { required: true }), number('durationMinutes', 'Duration (minutes)', { min: 5, max: 480, required: true }),
+      select('categoryId', 'Category', 'categories', { required: true }), number('durationMinutes', 'Duration (minutes)', { min: 0, max: 480, required: true }),
       number('price', 'Price', { step: '0.01', max: 1000000, required: true }), number('membershipPrice', 'Membership price', { step: '0.01', max: 1000000, required: true }),
       number('rewardPoints', 'Reward points', { max: 1000000 }), select('audience', 'Service audience', ['Everyone', 'Men', 'Women']),
       { name: 'hideOnWebsite', label: 'Hide from future public booking', type: 'checkbox' }, activeField],
@@ -93,7 +93,8 @@ function ClientHistory({ record, branch, onClose }) {
     {data.appointments.length === 0 && <p className="muted">No appointments yet.</p>}
     {data.appointments.map(item => <article className="ops-history" key={item.id}><strong>{dayLabel(localInput(item.startsAtUtc, branch.timeZoneId).slice(0, 10))} · {timeLabel(item.startsAtUtc, branch.timeZoneId)}</strong><Badge value={item.status} /><p>{item.items.map(x => x.serviceName).join(', ')} · {money(item.total, branch.currencyCode)}</p></article>)}
     <h3>Linked enquiries</h3>{data.enquiries.length === 0 && <p className="muted">No linked enquiries.</p>}{data.enquiries.map(item => <article className="ops-history" key={item.id}><strong>{item.subject}</strong><Badge value={item.status} /><p>Follow-up {dayLabel(item.followUpOn)}</p></article>)}
-    <p className="ops-hint">Most recent 100 records per section. Billing and loyalty history will arrive in later phases.</p>
+    <a className="button secondary" href={`#/workspace/billing?client=${record.id}`}>Invoices, payments & balances</a>
+    <p className="ops-hint">Most recent 100 records per section. Loyalty history will arrive in a later phase.</p>
   </>}</div></Dialog>;
 }
 

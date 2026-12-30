@@ -53,11 +53,20 @@ public sealed class SalonDbContext(DbContextOptions<SalonDbContext> options)
     public DbSet<Enquiry> Enquiries => Set<Enquiry>();
     public DbSet<Appointment> Appointments => Set<Appointment>();
     public DbSet<AppointmentItem> AppointmentItems => Set<AppointmentItem>();
+    public DbSet<Invoice> Invoices => Set<Invoice>();
+    public DbSet<InvoiceLine> InvoiceLines => Set<InvoiceLine>();
+    public DbSet<PaymentReceipt> PaymentReceipts => Set<PaymentReceipt>();
+    public DbSet<PaymentAllocation> PaymentAllocations => Set<PaymentAllocation>();
+    public DbSet<Expense> Expenses => Set<Expense>();
+    public DbSet<ExpenseImportBatch> ExpenseImportBatches => Set<ExpenseImportBatch>();
+    public DbSet<ServiceImportBatch> ServiceImportBatches => Set<ServiceImportBatch>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
         OperationsModel.Configure(builder);
+        BillingModel.Configure(builder);
+        ExpenseModel.Configure(builder);
         builder.Entity<ApplicationUser>().Property(x => x.DisplayName).HasMaxLength(120);
         builder.Entity<Branch>(b =>
         {

@@ -1,6 +1,6 @@
 # Salon Management
 
-A standalone salon workspace built with **React JavaScript** and **ASP.NET Core 11**. Phase 2 adds persistent services/categories, staff/providers, clients, enquiries, appointments and a list/day/week/month calendar to the Identity login and branch foundation. Later billing, inventory, loyalty and reporting modules remain clearly marked as planned.
+A standalone salon workspace built with **React JavaScript** and **ASP.NET Core 11**. Phase 3 adds service invoices, payments, advances and outstanding dues to the persistent service/team/client/enquiry/appointment/calendar workspace. Identity login and branch permissions remain shared. Add & Manage now starts with Expenses: add/edit, filters, Excel-compatible/CSV/JSON exports, and previewed legacy report imports. Inventory, loyalty and the reporting hub remain planned.
 
 ## Prerequisites
 
@@ -39,7 +39,9 @@ These are new project fixtures, not imported accounts. Seeding is allowed **only
 
 Sign in → select a branch → maintain services and providers → create a client or convert an enquiry → book an appointment → view it on the calendar. Change branch from the header; records are isolated to that branch. The owner can maintain catalogue/team records; the receptionist can read them and manage clients, enquiries and bookings. Synthetic starter services, team members and a client are created in each Development branch.
 
-Existing Phase 1 SQLite data upgrades in place through provider-specific migrations. Back it up before upgrade; do not delete it. See [Phase 2 scope, API and scheduling rules](docs/phase-2.md).
+Existing Phase 1/2 SQLite data upgrades in place through provider-specific migrations. Back it up before upgrade; do not delete it. See [Phase 2 scheduling](docs/phase-2.md) and [Phase 3 billing, API and calculation rules](docs/phase-3.md).
+
+Open Billing -> save a service invoice draft -> review and issue -> receive partial/split payments or apply an advance. Tax defaults to 0% with an explicit per-invoice rate. Owner can correct invoices/receipts with a retained reason/history. See the Phase 3 document before deployment.
 
 ## Verify
 
@@ -51,7 +53,7 @@ npm test
 npm run build
 ```
 
-API tests use fresh disposable SQLite databases. They exercise real HTTP middleware, Identity, cookies, CSRF, session revocation, branch permissions and persistence. Frontend tests exercise forms, login failure, selection/switch/logout, reload restoration, session expiry and planned-module messaging. SQL Server application is a separate deployment verification.
+API tests use fresh disposable SQLite databases. They exercise real HTTP middleware, Identity, cookies, CSRF, session revocation, branch permissions and persistence. Frontend tests exercise login/branch/session flows, operational forms, invoice issue/collection, advances, printing and correction permissions. Integration tests cover balances, snapshots, rounding, idempotency and competing collections/allocations. SQL Server application is a separate deployment verification.
 
 ## Serve the built frontend from .NET
 
@@ -72,15 +74,15 @@ $env:SALON_MIGRATION_CONNECTION = '<your SQL Server connection string>'
 dotnet ef database update --project backend/SalonManagement.Api
 ```
 
-The design-time factory defaults to SQL Server. Alternatively have a deployment administrator apply the reviewed idempotent script at `docs/schema/phase-2-sqlserver.sql` (includes the Phase 1 baseline). To regenerate it:
+The design-time factory defaults to SQL Server. Alternatively have a deployment administrator apply the reviewed idempotent script at `docs/schema/phase-3-sqlserver.sql` (includes the Phase 1 baseline). To regenerate it:
 
 ```powershell
-dotnet ef migrations script --idempotent --project backend/SalonManagement.Api --output docs/schema/phase-2-sqlserver.sql
+dotnet ef migrations script --idempotent --project backend/SalonManagement.Api --output docs/schema/phase-3-sqlserver.sql
 ```
 
 For runtime set `Database__Provider=SqlServer`, `ConnectionStrings__Salon` to the deployed database, `AllowedHosts` to your host names, and `ASPNETCORE_ENVIRONMENT=Production`. Provision the owner, roles, branch records and assignments through a controlled process; this foundation intentionally has no anonymous registration or production seed endpoint. Production startup never applies migrations. Configure HTTPS, reverse proxy handling and persistent Data Protection keys before rollout.
 
-To test SQL Server locally with the Development launch profile, override `Database__Provider` and `ConnectionStrings__Salon`; disable development fixtures with `DevelopmentSeed__Enabled=false` unless the database is explicitly disposable. SQL Server is not required for Phase 1 local startup.
+To test SQL Server locally with the Development launch profile, override `Database__Provider` and `ConnectionStrings__Salon`; disable development fixtures with `DevelopmentSeed__Enabled=false` unless the database is explicitly disposable. SQL Server is not required for local Development startup.
 
 ## Repository
 
@@ -99,6 +101,8 @@ scripts/                          Build helper
 
 Start with [functionality matrix](docs/functionality-matrix.md), [database design](docs/database-design.md), [architecture/API](docs/architecture.md), and [delivery plan](docs/implementation-plan.md).
 
-Phase 2 details are in [operations scope and API](docs/phase-2.md). Design follows the user-requested UI UX Pro Max guidance with [local implementation overrides](design-system/salon-workspace/pages/operations.md).
+Phase 3 details are in [billing scope and API](docs/phase-3.md), with [billing design guidance](design-system/salon-workspace/pages/billing.md). Phase 2 details are in [operations scope and API](docs/phase-2.md). Design follows the user-requested UI UX Pro Max guidance with [local implementation overrides](design-system/salon-workspace/pages/operations.md).
 
 No source-site URLs, images, fonts, accounts or external application calls are used. All demo content is synthetic. The application is independently hosted; it does not proxy another business's website.
+
+Expense functionality and file limits are documented in [Expenses](docs/expenses.md). The project-wide migration requirement is recorded in [Export/import contract](docs/data-migration.md). Billing changes are deferred.

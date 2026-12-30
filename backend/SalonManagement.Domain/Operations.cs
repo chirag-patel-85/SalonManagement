@@ -14,6 +14,9 @@ public sealed class ServiceCategory : BranchRecord
 {
     public string Name { get; set; } = "";
     public string NormalizedName { get; set; } = "";
+    public string SourceMetadataJson { get; set; } = "{}";
+    public Guid? ImportBatchId { get; set; }
+    public ServiceImportBatch? ImportBatch { get; set; }
 }
 
 public sealed class SalonService : BranchRecord
@@ -28,6 +31,23 @@ public sealed class SalonService : BranchRecord
     public int RewardPoints { get; set; }
     public string Audience { get; set; } = "Everyone";
     public bool HideOnWebsite { get; set; }
+    public string SourceSystem { get; set; } = "salon-workspace";
+    public string? SourceRecordId { get; set; }
+    public string SourceMetadataJson { get; set; } = "{}";
+    public Guid? ImportBatchId { get; set; }
+    public ServiceImportBatch? ImportBatch { get; set; }
+}
+
+public sealed class ServiceImportBatch : BranchRecord
+{
+    public string FileName { get; set; } = "";
+    public string UserId { get; set; } = "";
+    public string RowsJson { get; set; } = "";
+    public DateTime? CommittedAtUtc { get; set; }
+    public Guid? CommitRequestId { get; set; }
+    public string SelectionJson { get; set; } = "";
+    public int ImportedCount { get; set; }
+    public int CategoriesCreated { get; set; }
 }
 
 public sealed class Employee : BranchRecord

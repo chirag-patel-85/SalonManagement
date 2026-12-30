@@ -6,7 +6,7 @@ public sealed record CategoryInput([property: Required, MaxLength(100)] string N
 public sealed record ServiceInput(
     [property: Required, MaxLength(120)] string Name,
     [property: Required, MaxLength(30), RegularExpression(@"[A-Za-z0-9_-]+", ErrorMessage = "Code may contain letters, numbers, underscores and hyphens.")] string Code,
-    Guid CategoryId, [property: Range(5, 480)] int DurationMinutes,
+    Guid CategoryId, [property: Range(0, 480)] int DurationMinutes,
     [property: Range(typeof(decimal), "0", "1000000")] decimal Price,
     [property: Range(typeof(decimal), "0", "1000000")] decimal MembershipPrice,
     [property: Range(0, 1000000)] int RewardPoints = 0,

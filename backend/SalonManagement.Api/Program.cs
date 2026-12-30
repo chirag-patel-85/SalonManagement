@@ -205,6 +205,8 @@ secured.MapPost("/auth/logout", async (HttpContext context, SalonDbContext db) =
 });
 
 app.MapOperations();
+app.MapBilling();
+app.MapExpenses();
 app.UseDefaultFiles();
 app.UseStaticFiles();
 app.MapFallback(async context =>

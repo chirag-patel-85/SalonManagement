@@ -10,5 +10,7 @@ public sealed class Branch
     public string CurrencyCode { get; set; } = "INR";
     public bool IsActive { get; set; } = true;
     public long ScheduleRevision { get; set; }
+    public long InvoiceSequence { get; set; }
+    public long ReceiptSequence { get; set; }
     public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
 }
