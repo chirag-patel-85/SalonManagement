@@ -6,11 +6,11 @@ Verified locally on 31 December 2026 using .NET SDK 11.0.101, Node 24.24.0, Reac
 
 | Check | Result |
 |---|---|
-| Backend Release build and integration suite | **94 passed**, 0 failed: 13 foundation, 12 operational, 15 billing, 11 expense, 10 service-management, 6 package, 13 administration and 14 client-directory tests. |
-| Frontend Vitest / Testing Library suite | **63 passed**, 0 failed: 6 foundation/navigation, 10 operational, 6 billing, 5 autocomplete, 6 expense, 6 service-management, 5 package, 10 administration and 9 client-directory tests. |
+| Backend Release build and integration suite | **106 passed**, 0 failed: 13 foundation, 12 operational, 15 billing, 11 expense, 10 service-management, 6 package, 13 administration, 14 client-directory and 12 stock tests. |
+| Frontend Vitest / Testing Library suite | **71 passed**, 0 failed: 6 foundation/navigation, 10 operational, 8 billing, 5 autocomplete, 6 expense, 6 service-management, 5 package, 10 administration, 9 client-directory and 6 stock tests. |
 | Vite production build | Passed; local CSS/JS assets emitted. |
 | .NET Release publish with built frontend | Passed; output in ignored `artifacts/publish`. |
-| SQL Server migration generation | Billing, expense, service, package, administration and client migrations with idempotent SQL Server scripts generated. |
+| SQL Server migration generation | Billing, expense, service, package, administration, client and stock migrations with idempotent SQL Server scripts generated. |
 | EF pending-model checks | No pending model changes for SQL Server or SQLite. |
 | Reference-site dependency scan | No original-site domain, image path or supplied reference password found in application sources. |
 
@@ -116,3 +116,14 @@ Service coverage adds native XLSX read/write and Open XML schema validation, sou
 - Phone 375 x 812 and tablet 768 x 1024 had no page-level horizontal overflow. Viewport overrides reset. No browser console errors observed.
 - Full automated suites passed 94 backend / 63 frontend tests. A subsequent focused permission regression also passed after permitting profile-only edits of archived clients and retention of an unchanged inactive assignment. Production Vite build, Release publish and both EF model checks passed; idempotent SQL Server script generated.
 - SQL Server execution/concurrency remains a deployment check. Client imports retain source summaries without creating visit, invoice, points-ledger or messaging-consent records.
+
+## Stocks live and migration checks
+
+- Applied StockInventory and StockPrecision to the backed-up local Development database. Existing service invoices remained visible with their original amounts. SQLite table rebuilds complete successfully; keep the pre-stock backup because interruption during a rebuild requires recovery.
+- Previewed supplied `Grooming Lounge (2).xlsx`: 320 rows, all Ready, no conflicts or invalid rows. Two fractional counts prompted decimal(28,12) support; exact original counts and raw source cells are retained. Cancelled the real preview; no source stock was committed.
+- Imported two synthetic lots through preview/selected commit: three available shampoo packs and two expired cream packs. Reload retained them; expired view and lot-scoped opening history showed the dated lot and correct content totals.
+- Created and issued synthetic product-only invoice CENTRAL-INV-000003 for 125 at 0% tax. Stock decreased from three to two packs; history showed an opening credit of three and Bill debit of one (120 ML). View invoice navigated to Billing with the exact local invoice ID and displayed that saved product entry.
+- Export action returned the success notice without a console error. The in-app browser did not expose a completed blob download event; generated workbook validity, full filtered content, safe literal values and XLSX/CSV/JSON migration round trips are verified in integration tests.
+- Phone 375 x 812 and tablet 768 x 1024: document widths remained within viewport; stock tables scroll within their named regions. Overrides reset. No browser console errors observed.
+- Final complete backend suite: 106 passed. Complete frontend suite: 71 passed; focused stock UI tests also passed after quantity-display changes. Production Vite build and .NET Release publish passed. Both EF models have no pending changes and the idempotent SQL Server script includes both stock migrations.
+- SQL Server live execution/concurrency is still a deployment check. Purchase/vendor documents, consumption, transfers, adjustments and historical ledger migration are separate planned modules. Importing current balances does not recreate them.
