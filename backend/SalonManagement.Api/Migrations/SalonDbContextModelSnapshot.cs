@@ -16,7 +16,7 @@ partial class SalonDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261231054807_ManagementBranchDefaults";
+    public override string LastMigrationId => "20261231064236_ClientIdentityDefaults";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -692,6 +692,14 @@ partial class SalonDbContextModelSnapshot : ModelSnapshot
                 b.Property<DateOnly?>("Anniversary")
                     .HasColumnType("date");
 
+                b.Property<Guid?>("AssignedEmployeeId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("ClientCode")
+                    .IsRequired()
+                    .HasMaxLength(50)
+                    .HasColumnType("nvarchar(50)");
+
                 b.Property<DateOnly?>("DateOfBirth")
                     .HasColumnType("date");
 
@@ -704,6 +712,37 @@ partial class SalonDbContextModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .HasMaxLength(20)
                     .HasColumnType("nvarchar(20)");
+
+                b.Property<Guid?>("ImportBatchId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<DateOnly?>("ImportedFirstVisit")
+                    .HasColumnType("date");
+
+                b.Property<decimal?>("ImportedLastBillAmount")
+                    .HasPrecision(19, 4)
+                    .HasColumnType("decimal(19,4)");
+
+                b.Property<string>("ImportedLastProviders")
+                    .IsRequired()
+                    .HasMaxLength(2000)
+                    .HasColumnType("nvarchar(2000)");
+
+                b.Property<string>("ImportedLastServices")
+                    .IsRequired()
+                    .HasMaxLength(4000)
+                    .HasColumnType("nvarchar(4000)");
+
+                b.Property<DateOnly?>("ImportedLastVisit")
+                    .HasColumnType("date");
+
+                b.Property<int>("ImportedPoints")
+                    .HasColumnType("int");
+
+                b.Property<string>("InviteCode")
+                    .IsRequired()
+                    .HasMaxLength(80)
+                    .HasColumnType("nvarchar(80)");
 
                 b.Property<string>("Name")
                     .IsRequired()
@@ -730,13 +769,82 @@ partial class SalonDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(60)
                     .HasColumnType("nvarchar(60)");
 
+                b.Property<string>("SourceMetadataJson")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<string>("SourceRecordId")
+                    .HasMaxLength(200)
+                    .HasColumnType("nvarchar(200)");
+
+                b.Property<string>("SourceSystem")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(80)
+                    .HasColumnType("nvarchar(80)")
+                    .HasDefaultValue("salon-workspace");
+
+                b.HasIndex("BranchId", "AssignedEmployeeId");
+
+                b.HasIndex("BranchId", "ClientCode")
+                    .IsUnique()
+                    .HasFilter("[ClientCode] <> ''");
+
+                b.HasIndex("BranchId", "ImportBatchId");
+
+                b.HasIndex("BranchId", "InviteCode")
+                    .IsUnique()
+                    .HasFilter("[InviteCode] <> ''");
+
                 b.HasIndex("BranchId", "Name");
 
                 b.HasIndex("BranchId", "NormalizedPhone")
                     .IsUnique()
                     .HasFilter("[NormalizedPhone] IS NOT NULL");
 
+                b.HasIndex("BranchId", "SourceSystem", "SourceRecordId")
+                    .IsUnique()
+                    .HasFilter("[SourceRecordId] IS NOT NULL");
+
                 b.ToTable("Clients");
+            });
+
+        modelBuilder.Entity("SalonManagement.Domain.ClientImportBatch", b =>
+            {
+                b.HasBaseType("SalonManagement.Domain.BranchRecord");
+
+                b.Property<Guid?>("CommitRequestId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<DateTime?>("CommittedAtUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<string>("FileName")
+                    .IsRequired()
+                    .HasMaxLength(150)
+                    .HasColumnType("nvarchar(150)");
+
+                b.Property<int>("ImportedCount")
+                    .HasColumnType("int");
+
+                b.Property<string>("RowsJson")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<string>("SelectionJson")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<string>("UserId")
+                    .IsRequired()
+                    .HasMaxLength(450)
+                    .HasColumnType("nvarchar(450)");
+
+                b.HasIndex("BranchId", "CommitRequestId")
+                    .IsUnique()
+                    .HasFilter("[CommitRequestId] IS NOT NULL");
+
+                b.ToTable("ClientImportBatches");
             });
 
         modelBuilder.Entity("SalonManagement.Domain.Coupon", b =>
@@ -1913,6 +2021,25 @@ partial class SalonDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
 
                 b.Navigation("Client");
+            });
+
+        modelBuilder.Entity("SalonManagement.Domain.Client", b =>
+            {
+                b.HasOne("SalonManagement.Domain.Employee", "AssignedEmployee")
+                    .WithMany()
+                    .HasForeignKey("BranchId", "AssignedEmployeeId")
+                    .HasPrincipalKey("BranchId", "Id")
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                b.HasOne("SalonManagement.Domain.ClientImportBatch", "ImportBatch")
+                    .WithMany()
+                    .HasForeignKey("BranchId", "ImportBatchId")
+                    .HasPrincipalKey("BranchId", "Id")
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                b.Navigation("AssignedEmployee");
+
+                b.Navigation("ImportBatch");
             });
 
         modelBuilder.Entity("SalonManagement.Domain.Employee", b =>

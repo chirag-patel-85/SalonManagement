@@ -78,6 +78,21 @@ public sealed class Employee : BranchRecord
 
 public sealed class Client : BranchRecord
 {
+    public string ClientCode { get; set; } = $"CL-{Guid.NewGuid():N}";
+    public string InviteCode { get; set; } = $"IN-{Guid.NewGuid():N}";
+    public Guid? AssignedEmployeeId { get; set; }
+    public Employee? AssignedEmployee { get; set; }
+    public string SourceSystem { get; set; } = "salon-workspace";
+    public string? SourceRecordId { get; set; }
+    public string SourceMetadataJson { get; set; } = "{}";
+    public Guid? ImportBatchId { get; set; }
+    public ClientImportBatch? ImportBatch { get; set; }
+    public DateOnly? ImportedFirstVisit { get; set; }
+    public DateOnly? ImportedLastVisit { get; set; }
+    public string ImportedLastServices { get; set; } = "";
+    public string ImportedLastProviders { get; set; } = "";
+    public decimal? ImportedLastBillAmount { get; set; }
+    public int ImportedPoints { get; set; }
     public string Name { get; set; } = "";
     public string Phone { get; set; } = "";
     public string NormalizedPhone { get; set; } = "";
@@ -88,6 +103,17 @@ public sealed class Client : BranchRecord
     public DateOnly? DateOfBirth { get; set; }
     public DateOnly? Anniversary { get; set; }
     public string Notes { get; set; } = "";
+}
+
+public sealed class ClientImportBatch : BranchRecord
+{
+    public string FileName { get; set; } = "";
+    public string UserId { get; set; } = "";
+    public string RowsJson { get; set; } = "";
+    public DateTime? CommittedAtUtc { get; set; }
+    public Guid? CommitRequestId { get; set; }
+    public string SelectionJson { get; set; } = "";
+    public int ImportedCount { get; set; }
 }
 
 public sealed class Enquiry : BranchRecord

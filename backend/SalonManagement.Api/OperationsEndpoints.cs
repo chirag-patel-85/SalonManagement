@@ -61,15 +61,8 @@ internal static class OperationsEndpoints
         routes.MapPost("/employees", (EmployeeInput input, HttpContext c, SalonDbContext db) => SaveEmployee(null, input, c, db)).RequireAuthorization(p => p.RequireRole(Roles.Owner));
         routes.MapPut("/employees/{id:guid}", (Guid id, EmployeeInput input, HttpContext c, SalonDbContext db) => SaveEmployee(id, input, c, db)).RequireAuthorization(p => p.RequireRole(Roles.Owner));
 
-        routes.MapGet("/clients", async (string? q, bool? active, int? page, int? pageSize, HttpContext c, SalonDbContext db) =>
-        {
-            var query = db.Clients.Where(x => x.BranchId == Branch(c).Id);
-            if (active is not null) query = query.Where(x => x.IsActive == active);
-            if (!string.IsNullOrWhiteSpace(q)) { var text = q.Trim().ToUpperInvariant(); query = query.Where(x => x.Name.ToUpper().Contains(text) || x.Phone.Contains(text) || x.Email.ToUpper().Contains(text)); }
-            var (number, size) = Paging(page, pageSize);
-            return Results.Ok(new PageResult<Client>(await query.OrderBy(x => x.Name).Skip((number - 1) * size).Take(size).ToListAsync(), await query.CountAsync(), number, size));
-        });
-        routes.MapGet("/clients/{id:guid}", async (Guid id, HttpContext c, SalonDbContext db) => Results.Ok(await Find<Client>(db, Branch(c).Id, id)));
+        ClientEndpoints.Map(routes);
+        routes.MapGet("/clients/{id:guid}", async (Guid id, HttpContext c, SalonDbContext db) => Results.Ok(ClientEndpoints.Basic(await Find<Client>(db, Branch(c).Id, id))));
         routes.MapGet("/clients/{id:guid}/history", async (Guid id, HttpContext c, SalonDbContext db) =>
         {
             await Find<Client>(db, Branch(c).Id, id);
@@ -153,13 +146,20 @@ internal static class OperationsEndpoints
         var today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, TimeZoneInfo.FindSystemTimeZoneById(Branch(c).TimeZoneId)));
         Check(input.DateOfBirth is null || input.DateOfBirth <= today, "Date of birth cannot be in the future.");
         Check(input.Anniversary is null || input.Anniversary <= today, "Anniversary cannot be in the future.");
+        await using var transaction = await LockSchedule(db, Branch(c).Id);
         var item = id is null ? new Client { BranchId = Branch(c).Id } : await Find<Client>(db, Branch(c).Id, id.Value);
         if (id is not null) Version(item, input.Version);
+        Check(!string.IsNullOrWhiteSpace(input.Name), "Enter a client name.");
+        if (id is null && !input.IsActive && !c.User.IsInRole(Roles.Owner)) throw new OperationFailure(403, "Only an Owner can create an archived client.");
+        if (item.IsActive != input.IsActive && !c.User.IsInRole(Roles.Owner)) throw new OperationFailure(403, "Only an Owner can change the archive state.");
+        if (!input.IsActive) await ClientEndpoints.CheckArchive(item.Id, c, db);
+        if (input.AssignedEmployeeId is not null && input.AssignedEmployeeId != item.AssignedEmployeeId) Check((await Find<Employee>(db, Branch(c).Id, input.AssignedEmployeeId.Value)).IsActive, "Choose an active assigned employee.");
+        item.AssignedEmployeeId = input.AssignedEmployeeId;
         item.Name = Clean(input.Name); item.Phone = Clean(input.Phone); item.NormalizedPhone = phone; item.Email = Clean(input.Email); item.Address = Clean(input.Address);
         item.Gender = input.Gender; item.Source = Clean(input.Source); item.DateOfBirth = input.DateOfBirth; item.Anniversary = input.Anniversary; item.Notes = Clean(input.Notes); item.IsActive = input.IsActive; Touch(item);
         if (id is null) db.Clients.Add(item);
-        Audit(db, c, id is null ? "client.created" : "client.updated"); await db.SaveChangesAsync();
-        return id is null ? Results.Created($"/api/operations/clients/{item.Id}", item) : Results.Ok(item);
+        Audit(db, c, id is null ? "client.created" : "client.updated"); await db.SaveChangesAsync(); await transaction.CommitAsync();
+        return id is null ? Results.Created($"/api/operations/clients/{item.Id}", ClientEndpoints.Basic(item)) : Results.Ok(ClientEndpoints.Basic(item));
     }
     private static async Task<IResult> SaveEnquiry(Guid? id, EnquiryInput input, HttpContext c, SalonDbContext db)
     {
@@ -193,7 +193,7 @@ internal static class OperationsEndpoints
         Check(client.IsActive, "Reactivate the matching client before converting this enquiry.", 409);
         item.ClientId = client.Id; item.Client = client; item.Status = "Converted"; Touch(item);
         Audit(db, c, "enquiry.converted"); await db.SaveChangesAsync(); await transaction.CommitAsync();
-        return Results.Ok(new { enquiry = EnquiryView(item), client });
+        return Results.Ok(new { enquiry = EnquiryView(item), client = ClientEndpoints.Basic(client) });
     }
 
     internal static object ServiceView(SalonService x) => new { x.Id, x.BranchId, x.Version, x.IsActive, x.Name, x.Code, x.CategoryId, categoryName = x.Category?.Name, x.DurationMinutes, x.Price, x.MembershipPrice, x.RewardPoints, x.Audience, x.HideOnWebsite, x.SourceSystem, x.SourceRecordId, x.ImportBatchId };

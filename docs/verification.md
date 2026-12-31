@@ -6,11 +6,11 @@ Verified locally on 31 December 2026 using .NET SDK 11.0.101, Node 24.24.0, Reac
 
 | Check | Result |
 |---|---|
-| Backend Release build and integration suite | **80 passed**, 0 failed: 13 foundation, 12 operational, 15 billing, 11 expense, 10 service-management, 6 package and 13 administration tests. |
-| Frontend Vitest / Testing Library suite | **54 passed**, 0 failed: 6 foundation/navigation, 10 operational, 6 billing, 5 autocomplete, 6 expense, 6 service-management, 5 package and 10 administration tests. |
+| Backend Release build and integration suite | **94 passed**, 0 failed: 13 foundation, 12 operational, 15 billing, 11 expense, 10 service-management, 6 package, 13 administration and 14 client-directory tests. |
+| Frontend Vitest / Testing Library suite | **63 passed**, 0 failed: 6 foundation/navigation, 10 operational, 6 billing, 5 autocomplete, 6 expense, 6 service-management, 5 package, 10 administration and 9 client-directory tests. |
 | Vite production build | Passed; local CSS/JS assets emitted. |
 | .NET Release publish with built frontend | Passed; output in ignored `artifacts/publish`. |
-| SQL Server migration generation | Billing, expense, service, package and administration migrations with idempotent SQL Server scripts generated. |
+| SQL Server migration generation | Billing, expense, service, package, administration and client migrations with idempotent SQL Server scripts generated. |
 | EF pending-model checks | No pending model changes for SQL Server or SQLite. |
 | Reference-site dependency scan | No original-site domain, image path or supplied reference password found in application sources. |
 
@@ -106,3 +106,13 @@ Service coverage adds native XLSX read/write and Open XML schema validation, sou
 - Branches displayed only assigned local branches and the selected status. Software settings saved Birthday preference separately from the 20-points-to-1-price conversion. Reload retained both while the master delivery switch remained off. No external messages, money transfers or real user accounts were created in the live browser checks; provider account creation/isolation was tested only in disposable integration databases.
 - Desktop settings were visually reviewed; phone 375 × 812 showed stacked settings/provider controls, and tablet 768 × 1024 stayed within page width. Measured document widths were within the viewport. Named tables retain internal scrolling. No browser console errors observed during final checks; temporary viewport overrides reset. This is not a full assistive-technology audit.
 - SQL Server migration execution/concurrency, production storage/retention, benefit redemption/ledger integration, earned commissions/payroll, messaging scheduler/transport and source import adapters remain explicitly outside the delivered configuration/register scope. See add-and-manage.md. Work remains local and uncommitted; no push/deployment was performed by this agent.
+
+## Clients live and migration checks
+
+- Release frontend/backend served locally. Owner Clients directory loaded existing branch data after the backed-up SQLite database upgraded through ClientDirectory and ClientIdentityDefaults.
+- Created a synthetic client through the modal; reload retained it and the profile displayed Never visited, source and booking/billing links.
+- Supplied `Grooming Lounge (1).xlsx` previewed 10 rows, all Ready, with source dates, IDs, invite codes, amounts and points. The preview was cancelled; none of those real client rows were committed. The report is a partial export compared with the screenshot total and requires source reconciliation.
+- Imported one synthetic CSV record through preview and selected-row commit. Reload retained it. Synthetic fixtures remain in the local Development database only.
+- Phone 375 x 812 and tablet 768 x 1024 had no page-level horizontal overflow. Viewport overrides reset. No browser console errors observed.
+- Full automated suites passed 94 backend / 63 frontend tests. A subsequent focused permission regression also passed after permitting profile-only edits of archived clients and retention of an unchanged inactive assignment. Production Vite build, Release publish and both EF model checks passed; idempotent SQL Server script generated.
+- SQL Server execution/concurrency remains a deployment check. Client imports retain source summaries without creating visit, invoice, points-ledger or messaging-consent records.

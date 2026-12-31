@@ -4,6 +4,12 @@
 
 Phase 2 adds ServiceCategories, Services, Employees, Clients, Enquiries, Appointments and AppointmentItems, plus Branches.ScheduleRevision. These are implemented tables, not just proposed entities. Composite branch/entity foreign keys prevent linking another branch's service, provider, client or category. Operational records have application-generated GUIDs, timestamps and optimistic Version tokens; appointment items preserve service/provider names, duration, price and UTC interval snapshots. Unique indexes cover branch/category name, branch/service code, branch/employee code, branch/client normalized phone and branch/booking request ID. See [Phase 2](phase-2.md) for transaction, version, range and status rules.
 
+## Current Clients directory schema
+
+Clients adds stable ClientCode/InviteCode, optional branch-safe AssignedEmployeeId, SourceSystem/SourceRecordId/SourceMetadataJson, ImportBatchId and raw imported first/last visit, service/provider labels, last bill amount (decimal 19,4) and points snapshots. Branch/code, branch/invite and branch/source identity indexes prevent collisions. Existing clients receive references derived from their GUIDs during upgrade.
+
+ClientImportBatches stores the preview filename, actor, rows, selected commit rows, request identity, timestamp and imported count. It supports atomic, replay-safe selected-row imports. Composite branch foreign keys protect assignment and provenance links. Public client DTOs explicitly exclude employee private fields and import batch contents. Retained points and historical labels are informational snapshots; no ledger, invoices or appointments are fabricated. See [Clients](clients.md) and [SQL Server upgrade](schema/clients-sqlserver.sql).
+
 ## Current billing schema (Phase 3)
 
 Invoices, InvoiceLines, PaymentReceipts and PaymentAllocations are implemented. Branches adds InvoiceSequence and ReceiptSequence. Money uses integer minor units; invoice identity/price snapshots become immutable on issue. Composite branch foreign keys, request-key/number uniqueness, version tokens and serializable branch transactions enforce collection and allocation integrity. Corrections retain documents and mark allocations reversed. See [Phase 3](phase-3.md) for the calculation, ledger, migration and API rules.

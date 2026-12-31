@@ -9,7 +9,7 @@ namespace SalonManagement.Api;
 // Application workbook I/O only: values are read without executing formulas or external links.
 internal static class SpreadsheetTables
 {
-    public static List<string[]> Read(byte[] bytes, string sheetName)
+    public static List<string[]> Read(byte[] bytes, string sheetName, bool datesAsIso = false)
     {
         Check(bytes.Length <= 5_000_000, "Workbooks must be at most 5 MB.");
         using (var archive = new ZipArchive(new MemoryStream(bytes), ZipArchiveMode.Read))
@@ -26,6 +26,10 @@ internal static class SpreadsheetTables
         Check(sheet is not null, "Choose the worksheet name when a workbook has multiple worksheets, or check the supplied worksheet name.");
         var part = workbook.GetPartById(sheet!.Id!.Value!) as WorksheetPart ?? throw new OperationFailure(400, "The selected worksheet cannot be read.");
         var shared = workbook.SharedStringTablePart?.SharedStringTable?.Elements<SharedStringItem>().Select(x => x.InnerText).ToArray() ?? [];
+        var styles = workbook.WorkbookStylesPart?.Stylesheet;
+        var formats = styles?.CellFormats?.Elements<CellFormat>().ToArray() ?? [];
+        var custom = styles?.NumberingFormats?.Elements<NumberingFormat>().Where(x => x.NumberFormatId?.Value is not null).ToDictionary(x => x.NumberFormatId!.Value, x => x.FormatCode?.Value ?? "") ?? [];
+        var date1904 = root.WorkbookProperties?.Date1904?.Value == true;
         var rows = new List<string[]>();
         var worksheet = part.Worksheet ?? throw new OperationFailure(400, "The worksheet content is missing.");
         foreach (var row in worksheet.GetFirstChild<SheetData>()?.Elements<Row>() ?? [])
@@ -48,6 +52,18 @@ internal static class SpreadsheetTables
                     Check(int.TryParse(value, out var index) && index >= 0 && index < shared.Length, "The worksheet contains an invalid shared string reference."); value = shared[index];
                 }
                 Check(cell.DataType?.Value != CellValues.Error, "The worksheet contains an error cell. Correct it before importing.");
+                if (datesAsIso && (cell.DataType is null || cell.DataType.Value == CellValues.Number) && cell.StyleIndex?.Value is { } style && style < formats.Length)
+                {
+                    var format = formats[style].NumberFormatId?.Value ?? 0;
+                    var code = custom.GetValueOrDefault(format, "");
+                    var tokens = System.Text.RegularExpressions.Regex.Replace(code, "\"[^\"]*\"|\\\\.|\\[[^\\]]*\\]", "");
+                    var isDate = format is >= 14 and <= 22 || System.Text.RegularExpressions.Regex.IsMatch(tokens, "[dy]", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+                    if (isDate && double.TryParse(value, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var serial))
+                    {
+                        Check(date1904 || serial != 60, "Excel's fictitious 1900-02-29 date cannot be imported.");
+                        value = (date1904 ? new DateTime(1904, 1, 1).AddDays(serial) : DateTime.FromOADate(serial < 60 ? serial + 1 : serial)).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+                    }
+                }
                 cells[position++] = value;
             }
             if (cells.Any(x => !string.IsNullOrWhiteSpace(x))) rows.Add(cells.ToArray());
@@ -71,7 +87,7 @@ internal static class SpreadsheetTables
                 for (var column = 0; column < values.Length; column++)
                 {
                     var value = values[column];
-                    var numeric = !ReferenceEquals(values, headers) && headers[column] is "Price" or "Membership price" or "Reward point" or "Amount" or "Monthly salary" or "Service commission" or "Product commission";
+                    var numeric = !ReferenceEquals(values, headers) && value.Length > 0 && headers[column] is "Price" or "Membership price" or "Reward point" or "Amount" or "Monthly salary" or "Service commission" or "Product commission" or "Last bill amount" or "Imported last bill amount" or "Points";
                     row.Append(numeric ? new Cell { DataType = CellValues.Number, CellValue = new CellValue(value) }
                         : new Cell { DataType = CellValues.InlineString, InlineString = new InlineString(new Text(value) { Space = SpaceProcessingModeValues.Preserve }) });
                 }

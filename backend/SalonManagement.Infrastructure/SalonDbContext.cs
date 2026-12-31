@@ -50,6 +50,7 @@ public sealed class SalonDbContext(DbContextOptions<SalonDbContext> options)
     public DbSet<SalonService> Services => Set<SalonService>();
     public DbSet<Employee> Employees => Set<Employee>();
     public DbSet<Client> Clients => Set<Client>();
+    public DbSet<ClientImportBatch> ClientImportBatches => Set<ClientImportBatch>();
     public DbSet<Enquiry> Enquiries => Set<Enquiry>();
     public DbSet<Appointment> Appointments => Set<Appointment>();
     public DbSet<AppointmentItem> AppointmentItems => Set<AppointmentItem>();
@@ -79,6 +80,7 @@ public sealed class SalonDbContext(DbContextOptions<SalonDbContext> options)
         ExpenseModel.Configure(builder);
         PackageModel.Configure(builder);
         ManagementModel.Configure(builder);
+        ClientModel.Configure(builder);
         builder.Entity<ApplicationUser>().Property(x => x.DisplayName).HasMaxLength(120);
         builder.Entity<Branch>(b =>
         {

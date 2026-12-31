@@ -25,7 +25,7 @@ public sealed record ClientInput(
     [property: MaxLength(256)] string Email = "", [property: MaxLength(500)] string Address = "",
     string Gender = "Unspecified", [property: Required, MaxLength(60)] string Source = "Walk-in",
     DateOnly? DateOfBirth = null, DateOnly? Anniversary = null,
-    [property: MaxLength(2000)] string Notes = "", bool IsActive = true, Guid? Version = null);
+    [property: MaxLength(2000)] string Notes = "", bool IsActive = true, Guid? Version = null, Guid? AssignedEmployeeId = null);
 public sealed record EnquiryInput(
     [property: Required, MaxLength(120)] string Name, [property: Required, MaxLength(30)] string Phone,
     [property: Required, MaxLength(300)] string Subject, DateOnly FollowUpOn,
