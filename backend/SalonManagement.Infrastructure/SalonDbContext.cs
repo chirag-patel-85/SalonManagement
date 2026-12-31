@@ -60,6 +60,8 @@ public sealed class SalonDbContext(DbContextOptions<SalonDbContext> options)
     public DbSet<Expense> Expenses => Set<Expense>();
     public DbSet<ExpenseImportBatch> ExpenseImportBatches => Set<ExpenseImportBatch>();
     public DbSet<ServiceImportBatch> ServiceImportBatches => Set<ServiceImportBatch>();
+    public DbSet<ServicePackage> ServicePackages => Set<ServicePackage>();
+    public DbSet<PackageItem> PackageItems => Set<PackageItem>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -67,6 +69,7 @@ public sealed class SalonDbContext(DbContextOptions<SalonDbContext> options)
         OperationsModel.Configure(builder);
         BillingModel.Configure(builder);
         ExpenseModel.Configure(builder);
+        PackageModel.Configure(builder);
         builder.Entity<ApplicationUser>().Property(x => x.DisplayName).HasMaxLength(120);
         builder.Entity<Branch>(b =>
         {

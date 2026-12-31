@@ -1,6 +1,6 @@
 # Salon Management
 
-A standalone salon workspace built with **React JavaScript** and **ASP.NET Core 11**. Phase 3 adds service invoices, payments, advances and outstanding dues to the persistent service/team/client/enquiry/appointment/calendar workspace. Identity login and branch permissions remain shared. Add & Manage now starts with Expenses: add/edit, filters, Excel-compatible/CSV/JSON exports, and previewed legacy report imports. Inventory, loyalty and the reporting hub remain planned.
+A standalone salon workspace built with **React JavaScript** and **ASP.NET Core 11**. Phase 3 adds service invoices, payments, advances and outstanding dues to the persistent service/team/client/enquiry/appointment/calendar workspace. Identity login and branch permissions remain shared. Add & Manage now contains Expenses and Services. Expenses supports: add/edit, filters, Excel-compatible/CSV/JSON exports, and previewed legacy report imports. Inventory, loyalty and the reporting hub remain planned.
 
 ## Prerequisites
 
@@ -106,3 +106,9 @@ Phase 3 details are in [billing scope and API](docs/phase-3.md), with [billing d
 No source-site URLs, images, fonts, accounts or external application calls are used. All demo content is synthetic. The application is independently hosted; it does not proxy another business's website.
 
 Expense functionality and file limits are documented in [Expenses](docs/expenses.md). The project-wide migration requirement is recorded in [Export/import contract](docs/data-migration.md). Billing changes are deferred.
+
+Services now includes the inline form, category modal, recoverable deletion/restore, filters/sorting, and native XLSX/CSV/JSON migration workflows. See [Services](docs/services.md).
+
+### Packages catalogue
+
+Add & Manage → Packages supports service bundles, quantities, unit prices, duration/fixed validity, worth/savings, search/sort/paging and recoverable delete/restore. See [packages.md](docs/packages.md). Client package purchases/redemptions and billing integration remain planned.

@@ -6,11 +6,11 @@ Verified locally on 30 December 2026 using .NET SDK 11.0.101, Node 24.24.0, Reac
 
 | Check | Result |
 |---|---|
-| Backend Release build and integration suite | **51 passed**, 0 failed: 13 foundation, 12 operational, 15 billing and 11 expense tests. |
-| Frontend Vitest / Testing Library suite | **33 passed**, 0 failed: 6 foundation/navigation, 10 operational, 6 billing, 5 autocomplete and 6 expense tests. |
+| Backend Release build and integration suite | **67 passed**, 0 failed: 13 foundation, 12 operational, 15 billing, 11 expense, 10 service-management and 6 package tests. |
+| Frontend Vitest / Testing Library suite | **44 passed**, 0 failed: 6 foundation/navigation, 10 operational, 6 billing, 5 autocomplete, 6 expense, 6 service-management and 5 package tests. |
 | Vite production build | Passed; local CSS/JS assets emitted. |
 | .NET Release publish with built frontend | Passed; output in ignored `artifacts/publish`. |
-| SQL Server migration generation | Phase 3 migrations and idempotent schema script generated. |
+| SQL Server migration generation | Billing, expense, service and package migrations with idempotent SQL Server scripts generated. |
 | EF pending-model checks | No pending model changes for SQL Server or SQLite. |
 | Reference-site dependency scan | No original-site domain, image path or supplied reference password found in application sources. |
 
@@ -69,3 +69,27 @@ Verified additive provider migrations and regression coverage for expense create
 - Downloaded the all-branch JSON export and inspected its schema, two records and 151.00 total. Re-uploading that download marked both rows Already imported and selected zero rows.
 - Desktop, 375 x 812 phone and 768 x 1024 tablet checks showed no page-level horizontal overflow. The phone import dialog fit within the viewport. Temporary overrides were reset. No browser console errors observed.
 - Release publish succeeded. SQL Server remains generated/model-checked rather than live-server tested. Current changes remain local and uncommitted.
+
+## Services automated verification
+
+Service coverage adds native XLSX read/write and Open XML schema validation, source-compatible cells without references, seven-column mapping, repeated names, 0/1/3-minute services, numeric sorting/paging, category creation/search/rename/delete constraints, recovery, stale versions, branch/role permissions, CSV/XLSX/JSON round trips, literal formula/apostrophe text, four-decimal prices, unused categories and atomic selected-row import. Frontend checks add the service form/category autocomplete, category modal actions, delete/restore, export scope, native-file upload preview and readonly access. SQL Server and SQLite snapshots were model-checked; the SQL Server script is generated rather than applied to a live server.
+
+### Services live browser verification
+
+- Owner login and Central Studio selection succeeded against the built frontend served by the Release backend in Development. The additive SQLite migration applied successfully after a database backup.
+- Add & Manage showed Expenses followed by Services. The service form uses category autocomplete; View category opened the searchable category-management modal.
+- The supplied Grooming Lounge.xlsx preview accepted all 472 services and identified 47 new categories, with Hair already present. All 472 rows were selected as ready. The real workbook was previewed only; its records were not committed.
+- A separate synthetic CSV imported one service and one category. Reload retained its one-minute duration, price 10.25, membership price 9.00, two reward points and source code.
+- Exporting all branch services downloaded a native Services_CENTRAL.xlsx workbook. Automated tests cover its Open XML validity and import round trips.
+- The narrow viewport displayed stacked controls and a scrollable category modal. This check does not constitute a complete accessibility audit. Temporary viewport overrides were reset.
+- Implementation files are present in local commit cb3a50a. Final documentation updates remain uncommitted. No push or external deployment was performed by this agent; live SQL Server verification remains outstanding.
+
+## Packages verification
+
+- Six API integration tests cover multiple-service creation, persisted decimal calculations, row replacement on edit, stale versions, reversible deletion, snapshot retention, restore dependencies, branch isolation, Owner/reception roles, CSRF, invalid/duplicate inputs, date filters, numeric sorting/paging and zero/negative savings. Five UI tests cover service/category autocomplete payloads and totals, add/remove rows, conflict preservation, delete/restore and readonly detail/filter access. Navigation coverage verifies Packages routing and aria-current without affecting Expenses.
+- The complete suite passed: 67 backend tests and 44 frontend tests. The final App navigation check passed after correcting its active-state expression. Production Vite build and Release publish passed. Both provider snapshots report no pending model changes.
+- Backed up the local SQLite database to App_Data/salon-development.pre-packages-backup.db before successfully applying PackageCatalogue. Generated schema/packages-sqlserver.sql; a live SQL Server migration has not been executed.
+- In the local Development app, Packages appeared after Services under Add & Manage. Autocomplete selected Signature haircut at 650 with quantity 2 and Blow dry at 450 with quantity 1. Saving produced worth 1,750, package price 1,500, savings 250 and 14.29%. Reload retained both rows and values.
+- Edit loaded the retained selections and quantities. Changing price to 1,400 saved; View showed both rows, worth 1,750, savings 350 and 20.00%.
+- Desktop layout was visually reviewed. At phone 375 × 812 and tablet 768 × 1024, no page-level horizontal overflow was measured. Phone edit fields stacked and the dialog scrolled within the viewport. Temporary overrides were reset. No browser console errors were observed. This is not a full assistive-technology audit.
+- Package work remains local and uncommitted, with no push or external deployment by this agent. Existing user changes/commits were retained. Source-file migration, sales, client entitlement/redemption and package billing are explicitly later scope; see packages.md.

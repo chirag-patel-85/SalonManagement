@@ -16,7 +16,7 @@ partial class SalonDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261230140318_ServiceManagementImport";
+    public override string LastMigrationId => "20261230143241_PackageCatalogue";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1044,6 +1044,48 @@ partial class SalonDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Invoices");
             });
 
+        modelBuilder.Entity("SalonManagement.Domain.PackageItem", b =>
+            {
+                b.HasBaseType("SalonManagement.Domain.BranchRecord");
+
+                b.Property<Guid>("CategoryId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("CategoryName")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("nvarchar(100)");
+
+                b.Property<Guid>("PackageId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<int>("Position")
+                    .HasColumnType("int");
+
+                b.Property<int>("Quantity")
+                    .HasColumnType("int");
+
+                b.Property<Guid>("ServiceId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("ServiceName")
+                    .IsRequired()
+                    .HasMaxLength(120)
+                    .HasColumnType("nvarchar(120)");
+
+                b.Property<decimal>("UnitPrice")
+                    .HasPrecision(19, 4)
+                    .HasColumnType("decimal(19,4)");
+
+                b.HasIndex("BranchId", "ServiceId");
+
+                b.HasIndex("BranchId", "PackageId", "Position")
+                    .IsUnique()
+                    .HasFilter("[PackageId] IS NOT NULL AND [Position] IS NOT NULL");
+
+                b.ToTable("PackageItems");
+            });
+
         modelBuilder.Entity("SalonManagement.Domain.PaymentReceipt", b =>
             {
                 b.HasBaseType("SalonManagement.Domain.BranchRecord");
@@ -1266,6 +1308,37 @@ partial class SalonDbContextModelSnapshot : ModelSnapshot
                     .HasFilter("[CommitRequestId] IS NOT NULL");
 
                 b.ToTable("ServiceImportBatches");
+            });
+
+        modelBuilder.Entity("SalonManagement.Domain.ServicePackage", b =>
+            {
+                b.HasBaseType("SalonManagement.Domain.BranchRecord");
+
+                b.Property<int>("DurationDays")
+                    .HasColumnType("int");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(120)
+                    .HasColumnType("nvarchar(120)");
+
+                b.Property<string>("NormalizedName")
+                    .IsRequired()
+                    .HasMaxLength(120)
+                    .HasColumnType("nvarchar(120)");
+
+                b.Property<decimal>("Price")
+                    .HasPrecision(19, 4)
+                    .HasColumnType("decimal(19,4)");
+
+                b.Property<DateOnly>("ValidUntil")
+                    .HasColumnType("date");
+
+                b.HasIndex("BranchId", "NormalizedName")
+                    .IsUnique()
+                    .HasFilter("[NormalizedName] IS NOT NULL");
+
+                b.ToTable("ServicePackages");
             });
 
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -1499,6 +1572,27 @@ partial class SalonDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Client");
             });
 
+        modelBuilder.Entity("SalonManagement.Domain.PackageItem", b =>
+            {
+                b.HasOne("SalonManagement.Domain.ServicePackage", "Package")
+                    .WithMany("Items")
+                    .HasForeignKey("BranchId", "PackageId")
+                    .HasPrincipalKey("BranchId", "Id")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("SalonManagement.Domain.SalonService", "Service")
+                    .WithMany()
+                    .HasForeignKey("BranchId", "ServiceId")
+                    .HasPrincipalKey("BranchId", "Id")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.Navigation("Package");
+
+                b.Navigation("Service");
+            });
+
         modelBuilder.Entity("SalonManagement.Domain.PaymentReceipt", b =>
             {
                 b.HasOne("SalonManagement.Domain.Client", "Client")
@@ -1557,6 +1651,11 @@ partial class SalonDbContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("SalonManagement.Domain.PaymentReceipt", b =>
             {
                 b.Navigation("Allocations");
+            });
+
+        modelBuilder.Entity("SalonManagement.Domain.ServicePackage", b =>
+            {
+                b.Navigation("Items");
             });
 #pragma warning restore 612, 618
     }

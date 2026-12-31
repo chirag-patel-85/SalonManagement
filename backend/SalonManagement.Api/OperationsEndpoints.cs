@@ -11,6 +11,7 @@ internal static class OperationsEndpoints
     public static void MapOperations(this WebApplication app)
     {
         var routes = app.MapGroup("/api/operations").RequireAuthorization().AddEndpointFilter(Filter);
+        PackageEndpoints.Map(routes);
         routes.MapGet("/summary", async (HttpContext c, SalonDbContext db) =>
         {
             var branch = Branch(c); var zone = TimeZoneInfo.FindSystemTimeZoneById(branch.TimeZoneId);

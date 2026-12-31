@@ -128,3 +128,11 @@ erDiagram
 ## Expenses and import history
 
 Expenses stores date/type, positive integer minor-unit amount, payment label, recipient, historical payer, description, branch currency and current recording actor. It retains source system/ID, file/row, source timestamp and raw-column metadata. ExpenseImportBatches stores parsed previews, warnings, actor, expiry basis, confirmation selection and counts. Both use branch GUID keys/versioning and restrictive composite branch foreign keys; source identity and request IDs are unique per branch. Financial collection tables are not mutated by expense entry. See expenses.md for import semantics and limits.
+
+## Service migration provenance
+
+SalonService now retains source system/ID, metadata and a branch-scoped ServiceImportBatch link. ServiceCategory also retains source metadata and creation batch. ServiceImportBatches stores preview values, actor/file, selected rows and commit counts. Source IDs are unique per branch/system when present; existing rows use their workspace GUID on export. Category matching uses normalized names. Recoverable deletion reuses IsActive, retaining transaction references. See services.md for imported zero-duration behavior and source-format constraints.
+
+## Package catalogue
+
+`ServicePackages` and ordered `PackageItems` add branch-scoped catalogue definitions with unique normalized names, version tokens, independent duration/fixed validity, decimal prices and retained service/category snapshots. Composite package/service foreign keys prevent cross-branch links. Edits replace definition rows transactionally; delete is recoverable. Sales and client redemption ledgers remain future schema. See [packages.md](packages.md).

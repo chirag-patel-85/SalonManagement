@@ -1,6 +1,6 @@
 # Export/import contract for all modules
 
-User requirement: migrate data exported from the working site into this independently hosted application. Every module must be designed with export/import compatibility in mind. Expenses is the first implemented migration workflow; this document does not claim other module importers already exist.
+User requirement: migrate data exported from the working site into this independently hosted application. Every module must be designed with export/import compatibility in mind. Expenses and Services are the implemented migration workflows so far; this document does not claim other module importers already exist.
 
 ## Required delivery pattern
 
@@ -20,4 +20,6 @@ Agree branch/currency mapping first, then catalogue/team/client master IDs, foll
 
 Maintain a per-module mapping and reconciliation checklist: source files and date coverage, source row count, rejected/duplicate/selected/imported counts, source and destination totals, relationship completeness, and known omitted fields. Take a database backup and rehearse in staging before production cutover. Do not import live money movements as new gateway charges.
 
-For Expenses, see [expenses.md](expenses.md). Binary Excel conversion, larger file batching and richer legacy adapters can be added as real exports establish the need. Existing services, clients, appointments and billing retain their current APIs; their production migration adapters remain planned pending source files and relationship examples.
+For Expenses, see [expenses.md](expenses.md); for Services and native XLSX mapping, see [services.md](services.md). Binary Excel conversion, larger file batching and richer legacy adapters can be added as real exports establish the need. Clients, appointments and billing retain their current APIs; their production migration adapters remain planned pending source files and relationship examples. Services now accepts the supplied workbook layout, preserving short/zero durations and repeated names rather than inferring missing IDs or overwriting records.
+
+Packages catalogue definitions are now implemented. Their source-file importer/export mapping remains planned pending a populated package export with service relationships. See [packages.md](packages.md). Package purchases, remaining entitlements and redemption history require separate reconciliation.

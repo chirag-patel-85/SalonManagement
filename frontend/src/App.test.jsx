@@ -26,6 +26,7 @@ beforeEach(() => {
     if (path === '/api/operations/summary') return json({ appointmentsToday: 0, activeClients: 1, enquiriesDue: 0, appointments: [] });
     if (path.startsWith('/api/expenses/types')) return json([]);
     if (path.startsWith('/api/expenses?')) return json({ items: [], total: 0, totalAmount: 0 });
+    if (path.startsWith('/api/operations/packages?')) return json({ items: [], total: 0 });
     if (path === '/api/auth/logout') { signedIn = false; return new Response(null, { status: 204 }); }
     throw Error(`Unexpected request ${path}`);
   }));
@@ -96,4 +97,9 @@ it('opens Expenses as the first Add & Manage item', async () => {
   await actor.click(screen.getByRole('link', { name: 'Expenses', exact: true }));
   expect(await screen.findByRole('heading', { name: 'Expenses', level: 1 })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Add expense' })).toBeInTheDocument();
+  await actor.click(screen.getByRole('link', { name: 'Packages', exact: true }));
+  expect(await screen.findByRole('heading', { name: 'Packages', level: 1 })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Create package', exact: true })).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Packages', exact: true })).toHaveAttribute('aria-current', 'page');
+  expect(screen.getByRole('link', { name: 'Expenses', exact: true })).not.toHaveAttribute('aria-current');
 });
