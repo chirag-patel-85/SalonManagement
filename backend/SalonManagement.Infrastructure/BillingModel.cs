@@ -34,7 +34,8 @@ internal static class BillingModel
         builder.Entity<InvoiceLine>(b =>
         {
             b.HasKey(x => x.Id); b.Property(x => x.Id).ValueGeneratedNever();
-            b.Property(x => x.Description).HasMaxLength(120);
+            b.Property(x => x.Description).HasMaxLength(300);
+            b.HasOne(x => x.Product).WithMany().HasForeignKey(x => new { x.BranchId, x.ProductId }).HasPrincipalKey(x => new { x.BranchId, x.Id }).OnDelete(DeleteBehavior.Restrict);
             b.Property(x => x.ProviderName).HasMaxLength(120);
             b.HasOne(x => x.Invoice).WithMany(x => x.Lines).HasForeignKey(x => new { x.BranchId, x.InvoiceId }).HasPrincipalKey(x => new { x.BranchId, x.Id }).OnDelete(DeleteBehavior.Cascade);
             b.HasOne(x => x.Service).WithMany().HasForeignKey(x => new { x.BranchId, x.ServiceId }).HasPrincipalKey(x => new { x.BranchId, x.Id }).OnDelete(DeleteBehavior.Restrict);

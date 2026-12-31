@@ -18,6 +18,8 @@ beforeEach(() => {
     const url = new URL(path, 'http://localhost');
     if (url.pathname === '/api/operations/clients/client') return json(client);
     if (url.pathname === '/api/operations/clients') return json({ items: [client], total: 1 });
+    if (url.pathname === '/api/stock/products') return json({ items: [{ id: 'product', name: 'Synthetic shampoo', salePrice: 100.5 }], total: 1 });
+    if (url.pathname === '/api/stock/products/product') return json({ id: 'product', name: 'Synthetic shampoo', salePrice: 100.5 });
     if (url.pathname === '/api/operations/services') return json({ items: [service], total: 1 });
     if (url.pathname === '/api/operations/services/service') return json(service);
     if (url.pathname === '/api/operations/lookups') return json({ services: [service], categories: [{ id: 'category', isActive: true }] });
@@ -119,4 +121,23 @@ it('requires a correction reason and records an owner receipt reversal', async (
   await actor.click(screen.getByRole('button', { name: 'Reverse receipt' }));
   expect(await screen.findByText('Recorded twice by mistake')).toBeInTheDocument();
   expect(requests.some(x => x.path.endsWith('/reverse') && x.options.method === 'POST')).toBe(true);
+});
+
+it('selects product autocomplete alongside services in an invoice', async () => {
+  const actor = userEvent.setup(); render(<Billing session={session} />);
+  await actor.click(await screen.findByRole('button', { name: 'Create invoice' }));
+  await choose(actor, 'Client *', /Maya Shah/); await choose(actor, 'Service 1 *', /Haircut/);
+  await actor.click(screen.getByRole('button', { name: 'Add product' }));
+  await choose(actor, 'Product 2 *', /Synthetic shampoo/);
+  await actor.click(screen.getByRole('button', { name: 'Save draft' }));
+  await screen.findByRole('button', { name: 'Issue invoice' });
+  const payload = JSON.parse(requests.find(x => x.path === '/api/billing/invoices' && x.options.method === 'POST').options.body);
+  expect(payload.lines).toEqual([{ serviceId: 'service', quantity: 1 }, { productId: 'product', serviceId: null, quantity: 1 }]);
+});
+it('opens an exact invoice deep link from stock history', async () => {
+  window.history.replaceState(null, '', '#/workspace/billing?invoice=invoice');
+  const actor = userEvent.setup(); render(<Billing session={session} />);
+  expect(await screen.findByRole('dialog', { name: 'CEN-INV-000001' })).toBeInTheDocument();
+  await actor.click(screen.getByRole('button', { name: 'Close dialog' }));
+  expect(window.location.hash).toBe('#/workspace/billing');
 });

@@ -41,8 +41,10 @@ public sealed class InvoiceLine
     public Guid InvoiceId { get; set; }
     public Invoice Invoice { get; set; } = null!;
     public int Position { get; set; }
-    public Guid ServiceId { get; set; }
-    public SalonService Service { get; set; } = null!;
+    public Guid? ServiceId { get; set; }
+    public Guid? ProductId { get; set; }
+    public StockProduct? Product { get; set; }
+    public SalonService? Service { get; set; }
     public string Description { get; set; } = "";
     public string ProviderName { get; set; } = "";
     public int Quantity { get; set; }

@@ -10,11 +10,15 @@ Clients adds stable ClientCode/InviteCode, optional branch-safe AssignedEmployee
 
 ClientImportBatches stores the preview filename, actor, rows, selected commit rows, request identity, timestamp and imported count. It supports atomic, replay-safe selected-row imports. Composite branch foreign keys protect assignment and provenance links. Public client DTOs explicitly exclude employee private fields and import batch contents. Retained points and historical labels are informational snapshots; no ledger, invoices or appointments are fabricated. See [Clients](clients.md) and [SQL Server upgrade](schema/clients-sqlserver.sql).
 
+## Current stock schema
+
+StockProducts holds product/pack/unit/sale price, StockLots holds opening/current decimal(28,12) quantities, expiry and source identity, StockMovements retains opening/bill/void deltas and invoice links, and StockImportBatches supports preview/selected commit replay. Composite branch foreign keys protect all links. InvoiceLines now accepts a nullable ServiceId and optional ProductId, preserving existing service references. Issue/void shares the branch transaction lock to prevent overselling and retain exact lot reversals. See [Stocks](stocks.md) for precision, migration and snapshot boundaries.
+
 ## Current billing schema (Phase 3)
 
 Invoices, InvoiceLines, PaymentReceipts and PaymentAllocations are implemented. Branches adds InvoiceSequence and ReceiptSequence. Money uses integer minor units; invoice identity/price snapshots become immutable on issue. Composite branch foreign keys, request-key/number uniqueness, version tokens and serializable branch transactions enforce collection and allocation integrity. Corrections retain documents and mark allocations reversed. See [Phase 3](phase-3.md) for the calculation, ledger, migration and API rules.
 
-The remaining broad domain proposal below remains a roadmap; loyalty, inventory and payroll tables are not implemented. Where the proposal differs from the implemented billing tables, the Phase 3 schema and EF migrations are authoritative.
+The remaining broad domain proposal below remains a roadmap; loyalty, vendor/purchase/consumption inventory and payroll accounting tables remain proposed. Where the proposal differs from the implemented billing tables, the Phase 3 schema and EF migrations are authoritative.
 
 ## Identity and branch foundation (Phase 1)
 

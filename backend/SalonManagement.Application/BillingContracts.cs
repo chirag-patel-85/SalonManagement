@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace SalonManagement.Application;
 
-public sealed record InvoiceLineInput(Guid ServiceId, [property: Range(1, 1000)] int Quantity = 1);
+public sealed record InvoiceLineInput(Guid? ServiceId, [property: Range(1, 1000)] int Quantity = 1, Guid? ProductId = null);
 public sealed record InvoiceInput(Guid ClientId, Guid RequestId,
     [property: Required, MaxLength(100)] List<InvoiceLineInput> Lines,
     Guid? AppointmentId = null, string DiscountKind = "None",

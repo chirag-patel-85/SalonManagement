@@ -56,7 +56,7 @@ internal static class BillingEndpoints
             tax = Money(item.TaxMinor), total = Money(item.TotalMinor), paid = Money(paid), due = Money(due),
             paymentStatus = item.Status != "Issued" ? item.Status : due == 0 ? "Paid" : paid == 0 ? "Unpaid" : "Partial",
             item.DueOn, item.CreatedAtUtc, item.IssuedAtUtc, item.VoidedAtUtc, item.VoidReason, item.Notes,
-            lines = item.Lines.OrderBy(x => x.Position).Select(x => new { x.Id, x.ServiceId, x.Description, x.ProviderName, x.Quantity, unitPrice = Money(x.UnitPriceMinor), total = Money(x.TotalMinor) }),
+            lines = item.Lines.OrderBy(x => x.Position).Select(x => new { x.Id, x.ServiceId, x.ProductId, x.Description, x.ProviderName, x.Quantity, unitPrice = Money(x.UnitPriceMinor), total = Money(x.TotalMinor) }),
             allocations = item.Allocations.OrderBy(x => x.CreatedAtUtc).Select(x => new { x.Id, x.PaymentReceiptId, receiptNumber = x.PaymentReceipt.Number,
                 amount = Money(x.AmountMinor), x.CreatedAtUtc, x.ReversedAtUtc, x.ReversalReason }) };
     }
@@ -133,10 +133,17 @@ internal static class BillingEndpoints
         }
         else
         {
-            Check(input.Lines.Count is >= 1 and <= 100, "Add between 1 and 100 services.");
+            Check(input.Lines.Count is >= 1 and <= 100, "Add between 1 and 100 services or products.");
             foreach (var line in input.Lines)
             {
-                Check(line is not null, "Each line must contain a service."); Validate(line!);
+                Check(line is not null, "Each line must contain a service or product."); Validate(line!);
+                Check((line!.ServiceId is not null) != (line.ProductId is not null), "Choose exactly one service or product for each line.");
+                if (line.ProductId is not null) {
+                    var product = await Find<StockProduct>(db, branch.Id, line.ProductId.Value);
+                    Check(product.IsActive, "Choose an active product.");
+                    lines.Add(new InvoiceLine { BranchId = branch.Id, InvoiceId = invoice.Id, Position = lines.Count, ProductId = product.Id, Description = product.Name, Quantity = line.Quantity, UnitPriceMinor = product.SalePriceMinor, TotalMinor = product.SalePriceMinor * line.Quantity });
+                    continue;
+                }
                 var service = await db.Services.Include(x => x.Category).SingleOrDefaultAsync(x => x.BranchId == branch.Id && x.Id == line!.ServiceId)
                     ?? throw new OperationFailure(404, "Service not found in this branch.");
                 Check(service.IsActive && service.Category.IsActive, "Choose active services and categories.");
@@ -145,7 +152,7 @@ internal static class BillingEndpoints
             }
             invoice.AppointmentVersion = null;
         }
-        Check(lines.Count > 0, "The invoice needs at least one service.");
+        Check(lines.Count > 0, "The invoice needs at least one service or product.");
         invoice.SubtotalMinor = lines.Sum(x => x.TotalMinor);
         Check(input.DiscountKind != "Percent" || input.DiscountValue <= 100, "Percentage discount cannot exceed 100.");
         Check(input.DiscountKind != "None" || input.DiscountValue == 0, "Discount must be zero when no discount is selected.");
@@ -185,7 +192,7 @@ internal static class BillingEndpoints
         // Reload sequence values after the database write lock; the access filter loaded the branch earlier.
         await db.Entry(branch).ReloadAsync(); branch.InvoiceSequence++;
         invoice.Number = $"{branch.Code}-INV-{branch.InvoiceSequence:D6}"; invoice.Status = "Issued"; invoice.IssuedAtUtc = DateTime.UtcNow;
-        Snapshot(invoice, client, branch); Touch(invoice); Audit(db, c, "billing.invoice-issued");
+        Snapshot(invoice, client, branch); await StockEndpoints.IssueStock(invoice, branch, db); Touch(invoice); Audit(db, c, "billing.invoice-issued");
         await db.SaveChangesAsync(); await tx.CommitAsync(); return Results.Ok(InvoiceView(invoice));
     }
 
@@ -259,6 +266,7 @@ internal static class BillingEndpoints
             allocation.ReversedAtUtc = DateTime.UtcNow; allocation.ReversalReason = "Invoice void: " + Clean(input.Reason);
             Touch(allocation.PaymentReceipt);
         }
+        await StockEndpoints.VoidStock(invoice, db);
         invoice.Status = "Void"; invoice.VoidedAtUtc = DateTime.UtcNow; invoice.VoidReason = Clean(input.Reason); Touch(invoice);
         Audit(db, c, "billing.invoice-voided"); await db.SaveChangesAsync(); await tx.CommitAsync(); return Results.Ok(InvoiceView(invoice));
     }

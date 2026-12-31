@@ -1,6 +1,6 @@
 # Salon Management
 
-A standalone salon workspace built with **React JavaScript** and **ASP.NET Core 11**. Phase 3 adds service invoices, payments, advances and outstanding dues to the persistent service/team/client/enquiry/appointment/calendar workspace. Identity login and branch permissions remain shared. Add & Manage now contains Expenses and Services. Expenses supports: add/edit, filters, Excel-compatible/CSV/JSON exports, and previewed legacy report imports. The dedicated [Clients workspace](docs/clients.md) adds 60/120-day segmentation, profile management, autocomplete filters, and reviewed XLSX/CSV/JSON migration. Inventory, loyalty and the reporting hub remain planned.
+A standalone salon workspace built with **React JavaScript** and **ASP.NET Core 11**. Phase 3 adds service invoices, payments, advances and outstanding dues to the persistent service/team/client/enquiry/appointment/calendar workspace. Identity login and branch permissions remain shared. Add & Manage now contains Expenses and Services. Expenses supports: add/edit, filters, Excel-compatible/CSV/JSON exports, and previewed legacy report imports. The dedicated [Clients workspace](docs/clients.md) adds 60/120-day segmentation, profile management, autocomplete filters, and reviewed XLSX/CSV/JSON migration. The [Stocks workspace](docs/stocks.md) adds available/expired lots, reviewed opening imports, report/migration exports, stock history and product invoice deductions/void reversals. Purchases, consumption, loyalty and the reporting hub remain planned.
 
 ## Prerequisites
 

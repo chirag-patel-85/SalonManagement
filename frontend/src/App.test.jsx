@@ -24,6 +24,7 @@ beforeEach(() => {
     if (path === '/api/session/branch') { selected = branches.find(x => x.id === JSON.parse(options.body).branchId); return json(selected); }
     if (path === '/api/workspace') return json({ branch: selected, status: 'foundation' });
     if (path === '/api/operations/summary') return json({ appointmentsToday: 0, activeClients: 1, enquiriesDue: 0, appointments: [] });
+    if (path.startsWith('/api/stock/')) return json({ items: [], total: 0 });
     if (path.startsWith('/api/expenses/types')) return json([]);
     if (path.startsWith('/api/expenses?')) return json({ items: [], total: 0, totalAmount: 0 });
     if (path.startsWith('/api/operations/packages?')) return json({ items: [], total: 0 });
@@ -81,13 +82,13 @@ it('recovers when the session expires', async () => {
   expect(await screen.findByLabelText('Email address')).toBeInTheDocument();
 });
 
-it('clearly labels operational modules as planned', async () => {
+it('opens the working stock workspace', async () => {
   signedIn = true; selected = branches[0];
   render(<App />);
   await screen.findByRole('heading', { name: 'Hello, Alex.' });
   await userEvent.click(screen.getByRole('link', { name: 'Products & stock', exact: true }));
-  expect(await screen.findByText('PLANNED FOR PHASE 4')).toBeInTheDocument();
-  expect(screen.getByText(/isn’t available in the current foundation release/)).toBeInTheDocument();
+  expect(await screen.findByRole('heading', { name: 'Available stock' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Import stock' })).toBeInTheDocument();
 });
 
 it('opens Expenses as the first Add & Manage item', async () => {

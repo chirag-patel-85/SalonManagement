@@ -1,0 +1,20 @@
+.stock-workspace { display: grid; gap: 24px; min-width: 0; }
+.stock-tabs, .stock-heading, .stock-toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.stock-heading { padding: 24px; justify-content: space-between; border-bottom: 1px solid var(--border); }
+.stock-heading h2 { margin: 6px 0; }
+.stock-toolbar { padding: 18px 24px; }
+.stock-toolbar .ops-field { min-width: 150px; }
+.stock-toolbar select { min-height: 44px; }
+.stock-filter-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; padding: 24px; align-items: end; }
+.stock-filter-grid .stock-toolbar { padding: 0; }
+.stock-hint, .stock-history-title { padding: 0 24px; line-height: 1.6; }
+.stock-hint { color: var(--muted); font-size: 13px; margin-top: 20px; }
+.stock-table { min-width: 780px; }
+.stock-table td:first-child { max-width: 150px; overflow-wrap: anywhere; }
+.stock-table td:nth-child(2) { min-width: 220px; max-width: 440px; white-space: normal; }
+.stock-expired-label { color: var(--color-danger, #9f312d); font-weight: 600; }
+.stock-check { display: flex; gap: 12px; margin: 0 0 20px; align-items: center; }
+.stock-notes { font-size: 13px; line-height: 1.7; padding-left: 20px; color: var(--muted); }
+.stock-workspace .ops-table small { display: block; margin-top: 6px; }
+@media (max-width: 900px) { .stock-filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .stock-filter-grid { grid-template-columns: minmax(0, 1fr); padding: 18px; } .stock-heading, .stock-toolbar { padding: 18px; } .stock-toolbar > .ops-field { flex: 1 1 100%; } .stock-history-title { padding: 0 18px; } }

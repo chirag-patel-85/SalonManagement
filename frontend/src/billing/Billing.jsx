@@ -25,7 +25,7 @@ function InvoiceEditor({ record, appointmentId, clientId: initialClient, currenc
   const [clientId, setClient] = useState(record?.clientId || initialClient || '');
   const linked = record?.appointmentId || appointmentId;
   const appointment = useRemote(linked ? `/operations/appointments/${linked}` : '/operations/clients?active=true&pageSize=1');
-  const [lines, setLines] = useState(record?.lines.map(x => ({ serviceId: x.serviceId, quantity: x.quantity })) || [{ serviceId: '', quantity: 1 }]);
+  const [lines, setLines] = useState(record?.lines.map(x => (x.productId ? { productId: x.productId, quantity: x.quantity } : { serviceId: x.serviceId, quantity: x.quantity })) || [{ serviceId: '', quantity: 1 }]);
   const [kind, setKind] = useState(record?.discountKind || 'None'); const [discount, setDiscount] = useState(record?.discountValue || 0);
   const [tax, setTax] = useState(record?.taxPercent || 0); const [dueOn, setDue] = useState(record?.dueOn || ''); const [notes, setNotes] = useState(record?.notes || '');
   const [busy, setBusy] = useState(false); const [error, setError] = useState(''); const [errors, setErrors] = useState({});
@@ -34,7 +34,7 @@ function InvoiceEditor({ record, appointmentId, clientId: initialClient, currenc
     event.preventDefault(); setBusy(true); setError(''); setErrors({});
     try {
       const result = await api(`${root}/invoices${record ? `/${record.id}` : ''}`, { method: record ? 'PUT' : 'POST', body: {
-        requestId, clientId: selectedClient, appointmentId: linked || null, lines: linked ? [] : lines.map(x => ({ ...x, quantity: Number(x.quantity) })),
+        requestId, clientId: selectedClient, appointmentId: linked || null, lines: linked ? [] : lines.map(x => ({ ...x, ...(x.productId !== undefined ? { serviceId: null } : {}), quantity: Number(x.quantity) })),
         discountKind: kind, discountValue: Number(discount), taxPercent: Number(tax), dueOn: dueOn || null, notes, version: record?.version || null,
       } }); onSaved(result);
     } catch (e) { setError(e.message); setErrors(e.fieldErrors || {}); } finally { setBusy(false); }
@@ -45,13 +45,13 @@ function InvoiceEditor({ record, appointmentId, clientId: initialClient, currenc
     <p className="ops-hint">Save a draft to review the server-calculated totals before issuing. Issued invoices keep their service prices and client details.</p>
     <fieldset disabled={busy}><div className="ops-form-grid"><ClientPicker value={selectedClient} onChange={setClient} disabled={Boolean(linked)} /></div>
     {linked ? <section className="billing-source"><strong>From completed appointment</strong><p>{appointment.loading ? 'Loading services…' : appointment.data?.items?.map(x => x.serviceName).join(', ')}</p><span>Uses saved appointment prices and providers.</span></section> : <div className="billing-lines">{lines.map((line, index) => <div className="billing-line" key={index}>
-      <Autocomplete id={`billing-service-${index}`} label={`Service ${index + 1} *`} required value={line.serviceId}
-        onChange={serviceId => setLines(old => old.map((x, i) => i === index ? { ...x, serviceId } : x))}
-        searchPath="/operations/services?active=true&pageSize=20" itemPath="/operations/services"
-        secondary={item => `${item.code || ''} · ${money(item.price, currency)}`} placeholder="Search service name or code" />
+      <Autocomplete id={`billing-service-${index}`} label={`${line.productId !== undefined ? 'Product' : 'Service'} ${index + 1} *`} required value={line.productId !== undefined ? line.productId : line.serviceId}
+        onChange={id => setLines(old => old.map((x, i) => i === index ? line.productId !== undefined ? { ...x, productId: id } : { ...x, serviceId: id } : x))}
+        searchPath={line.productId !== undefined ? "/stock/products?availableOnly=true&pageSize=20" : "/operations/services?active=true&pageSize=20"} itemPath={line.productId !== undefined ? "/stock/products" : "/operations/services"}
+        secondary={item => `${item.code || ''} · ${money(item.salePrice ?? item.price, currency)}`} placeholder={line.productId !== undefined ? "Search product name" : "Search service name or code"} />
       <Field label="Quantity *" name={`quantity-${index}`}><input id={`billing-quantity-${index}`} type="number" min="1" max="1000" required value={line.quantity} onChange={e => setLines(old => old.map((x, i) => i === index ? { ...x, quantity: e.target.value } : x))} /></Field>
-      <button type="button" className="icon-button" aria-label={`Remove service ${index + 1}`} disabled={lines.length === 1} onClick={() => setLines(old => old.filter((_, i) => i !== index))}><Trash2 size={17} /></button>
-    </div>)}<button type="button" className="text-button" disabled={lines.length >= 100} onClick={() => setLines(old => [...old, { serviceId: '', quantity: 1 }])}><Plus size={16} /> Add service</button></div>}
+      <button type="button" className="icon-button" aria-label={`Remove ${line.productId !== undefined ? 'product' : 'service'} ${index + 1}`}  disabled={lines.length === 1} onClick={() => setLines(old => old.filter((_, i) => i !== index))}><Trash2 size={17} /></button>
+    </div>)}<button type="button" className="text-button" disabled={lines.length >= 100} onClick={() => setLines(old => [...old, { serviceId: '', quantity: 1 }])}><Plus size={16} /> Add service</button><button type="button" className="text-button" disabled={lines.length >= 100} onClick={() => setLines(old => [...old, { productId: '', quantity: 1 }])}><Plus size={16} /> Add product</button><p className="ops-hint">Products use whole pack quantities. Issuing deducts stock in earliest-expiry order; undated lots are used last. Voiding restores the same lots.</p></div>}
     <div className="ops-form-grid"><Field label="Discount type" name="discountKind"><select id="billing-discountKind" value={kind} onChange={e => { setKind(e.target.value); setDiscount(0); }}><option>None</option><option>Fixed</option><option>Percent</option></select></Field>
       <Field label={kind === 'Percent' ? 'Discount (%)' : 'Discount amount'} name="discountValue" errors={errors}><input {...attributes('discountValue')} type="number" min="0" max={kind === 'Percent' ? 100 : 1000000000} step="0.01" required disabled={kind === 'None'} value={discount} onChange={e => setDiscount(e.target.value)} /></Field>
       <Field label="Tax (%) — added after discount" name="taxPercent" errors={errors}><input {...attributes('taxPercent')} type="number" min="0" max="100" step="0.01" required value={tax} onChange={e => setTax(e.target.value)} /></Field>
@@ -121,7 +121,7 @@ function DocumentDetail({ kind, id, session, onClose, onEdit, onPay, onApply, on
     <ErrorBox message={remote.error || error} />{remote.loading ? <Busy /> : item && <>
       <div className="billing-document-heading"><div><span className="section-kicker">{invoice ? 'INVOICE' : 'PAYMENT RECEIPT'}</span><h3>{item.number || 'Draft · not issued'}</h3><p>{item.branchName}</p>{invoice && <p>{item.branchAddress}</p>}</div><div><Badge value={invoice ? item.status : item.status} /><p>{dateText(item.issuedAtUtc || item.createdAtUtc, item.timeZoneId)}</p><span>{item.currencyCode}</span></div></div>
       <div className="billing-client"><strong>{item.clientName}</strong><span>{item.clientPhone}</span>{item.clientAddress && <span>{item.clientAddress}</span>}</div>
-      {invoice ? <><div className="ops-table-wrap" role="region" aria-label="Invoice services" tabIndex={0}><table className="ops-table"><thead><tr><th>Service</th><th>Qty</th><th>Unit price</th><th>Amount</th></tr></thead><tbody>{item.lines.map(line => <tr key={line.id}><td><strong>{line.description}</strong>{line.providerName && <small>{line.providerName}</small>}</td><td>{line.quantity}</td><td>{money(line.unitPrice, item.currencyCode)}</td><td>{money(line.total, item.currencyCode)}</td></tr>)}</tbody></table></div>
+      {invoice ? <><div className="ops-table-wrap" role="region" aria-label="Invoice items" tabIndex={0}><table className="ops-table"><thead><tr><th>Service / product</th><th>Qty</th><th>Unit price</th><th>Amount</th></tr></thead><tbody>{item.lines.map(line => <tr key={line.id}><td><strong>{line.description}</strong>{line.providerName && <small>{line.providerName}</small>}</td><td>{line.quantity}</td><td>{money(line.unitPrice, item.currencyCode)}</td><td>{money(line.total, item.currencyCode)}</td></tr>)}</tbody></table></div>
         <dl className="billing-totals"><div><dt>Subtotal</dt><dd>{money(item.subtotal, item.currencyCode)}</dd></div><div><dt>Discount {item.discountKind === 'Percent' && `(${item.discountValue}%)`}</dt><dd>−{money(item.discount, item.currencyCode)}</dd></div><div><dt>Tax ({item.taxPercent}%)</dt><dd>{money(item.tax, item.currencyCode)}</dd></div><div className="billing-grand-total"><dt>Total</dt><dd>{money(item.total, item.currencyCode)}</dd></div>{item.status === 'Issued' && <><div><dt>Paid</dt><dd>{money(item.paid, item.currencyCode)}</dd></div><div><dt>Outstanding</dt><dd>{money(item.due, item.currencyCode)}</dd></div></>}</dl>
         <p className="ops-hint">{item.dueOn ? `Due ${dayLabel(item.dueOn, { year: 'numeric' })}. ` : ''}{item.status === 'Draft' ? 'Review totals and issue to create the receivable.' : `Payment status: ${item.paymentStatus}.`}</p>
       </> : <><dl className="billing-totals"><div className="billing-grand-total"><dt>Received</dt><dd>{money(item.amount, item.currencyCode)}</dd></div><div><dt>Unused advance credit</dt><dd>{money(item.available, item.currencyCode)}</dd></div></dl><p>{item.method} {item.reference && `· ${item.reference}`}</p></>}
@@ -142,13 +142,13 @@ export default function Billing({ session }) {
   const parameters = new URLSearchParams(window.location.hash.split('?')[1] || '');
   const [clientId, setClientId] = useState(parameters.get('client') || ''); const [tab, setTab] = useState('invoices');
   const [search, setSearch] = useState(''); const q = useDebounced(search); const [status, setStatus] = useState(''); const [page, setPage] = useState(1);
-  const [refresh, setRefresh] = useState(0); const [dialog, setDialog] = useState(parameters.get('appointment') ? { type: 'edit', appointmentId: parameters.get('appointment') } : null);
+  const [refresh, setRefresh] = useState(0); const [dialog, setDialog] = useState(parameters.get('appointment') ? { type: 'edit', appointmentId: parameters.get('appointment') } : parameters.get('invoice') ? { type: 'detail', kind: 'invoices', id: parameters.get('invoice') } : null);
   const [notice, setNotice] = useState(''); const branch = session.selectedBranch;
   const params = new URLSearchParams({ page, pageSize: 25, q }); if (clientId) params.set('clientId', clientId); if (tab === 'invoices' && status) params.set('status', status); if (tab === 'advances') params.set('availableOnly', true);
   const remote = useRemote(`${root}/${tab === 'advances' ? 'payments' : tab}?${params}`, refresh);
   const summary = useRemote(`${root}/summary${clientId ? `?clientId=${clientId}` : ''}`, refresh);
   const client = useRemote(clientId ? `/operations/clients/${clientId}` : '/operations/clients?active=true&pageSize=1');
-  function close() { setDialog(null); if (parameters.has('appointment')) { parameters.delete('appointment'); window.history.replaceState(null, '', `#/workspace/billing${parameters.size ? `?${parameters}` : ''}`); } }
+  function close() { setDialog(null); if (parameters.has('appointment') || parameters.has('invoice')) { parameters.delete('appointment'); parameters.delete('invoice'); window.history.replaceState(null, '', `#/workspace/billing${parameters.size ? `?${parameters}` : ''}`); } }
   function saved(item, kind) { close(); setRefresh(x => x + 1); setNotice('Billing record saved.'); if (item?.id) setDialog({ type: 'detail', kind, id: item.id }); }
   function changeTab(value) { setTab(value); setPage(1); setStatus(''); }
   const invoiceList = tab === 'invoices' || tab === 'dues'; const rows = remote.data?.items || [];
