@@ -189,6 +189,7 @@ public sealed class OperationsFlowTests : IAsyncLifetime
             await db.Database.ExecuteSqlRawAsync("INSERT INTO Branches (Id,Code,Name,Address,TimeZoneId,CurrencyCode,IsActive,CreatedAtUtc) VALUES ('33333333-3333-4333-8333-333333333333','LEGACY','Preserved branch','Local address','Asia/Kolkata','INR',1,'2026-01-01'); DROP TABLE __EFMigrationsHistory;");
             await DevelopmentDatabase.UpgradeSqliteAsync(db);
             Assert.Equal("Preserved branch", (await db.Branches.SingleAsync()).Name);
+            var upgraded = await db.Branches.SingleAsync(); Assert.Equal(480, upgraded.StartMinute); Assert.Equal(1200, upgraded.EndMinute); Assert.Equal("Salon Workspace", upgraded.SalonName);
             Assert.Equal(0, await db.Appointments.CountAsync());
             Assert.Equal(db.Database.GetMigrations().Count(), (await db.Database.GetAppliedMigrationsAsync()).Count());
         }

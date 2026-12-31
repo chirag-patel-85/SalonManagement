@@ -112,3 +112,7 @@ Services now includes the inline form, category modal, recoverable deletion/rest
 ### Packages catalogue
 
 Add & Manage → Packages supports service bundles, quantities, unit prices, duration/fixed validity, worth/savings, search/sort/paging and recoverable delete/restore. See [packages.md](docs/packages.md). Client package purchases/redemptions and billing integration remain planned.
+
+### Administration menus
+
+Coupon, Membership, Service Reminder, Employee Salary, Service Provider, Branches and Software settings are implemented under Add & Manage. This includes catalogues, manual salary history/exports, protected provider files and commission rules, limited provider accounts, branch contacts/hours/logos, reminder preferences, point-conversion settings and booking-aware holidays. See [add-and-manage.md](docs/add-and-manage.md) for API/field coverage and explicit billing/messaging boundaries.

@@ -56,7 +56,7 @@ builder.Services.ConfigureApplicationCookie(o =>
         var manager = c.HttpContext.RequestServices.GetRequiredService<SignInManager<ApplicationUser>>();
         var user = await manager.ValidateSecurityStampAsync(c.Principal);
         var id = c.Principal?.FindFirstValue("workspace_session");
-        if (user is null || !user.IsActive || !Guid.TryParse(id, out var sessionId)
+        if (user is null || !user.IsActive || await db.Employees.AnyAsync(x => x.AccountUserId == user.Id && !x.IsActive) || !Guid.TryParse(id, out var sessionId)
             || !await db.WorkspaceSessions.AnyAsync(x => x.Id == sessionId && x.UserId == user.Id && x.ExpiresAtUtc > DateTime.UtcNow))
         {
             c.RejectPrincipal();
@@ -106,7 +106,7 @@ app.Use(async (context, next) =>
 {
     context.Response.Headers["X-Content-Type-Options"] = "nosniff";
     context.Response.Headers["Referrer-Policy"] = "same-origin";
-    context.Response.Headers["Content-Security-Policy"] = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'";
+    context.Response.Headers["Content-Security-Policy"] = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'";
     if (context.Request.Path.StartsWithSegments("/api")) context.Response.Headers.CacheControl = "no-store";
     await next(context);
 });
@@ -139,7 +139,7 @@ app.MapPost("/api/auth/login", async (LoginRequest input, HttpContext context,
     if (!Validator.TryValidateObject(input, new ValidationContext(input), errors, true))
         return Results.Problem(statusCode: 400, title: "Enter a valid email and password.");
     var user = await users.FindByEmailAsync(input.Email.Trim());
-    if (user is null || !user.IsActive)
+    if (user is null || !user.IsActive || await db.Employees.AnyAsync(x => x.AccountUserId == user.Id && !x.IsActive))
         return Results.Problem(statusCode: 401, title: "Email or password is incorrect, or the account is temporarily locked.");
     var result = await signIn.CheckPasswordSignInAsync(user, input.Password, lockoutOnFailure: true);
     if (!result.Succeeded)

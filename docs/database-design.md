@@ -136,3 +136,9 @@ SalonService now retains source system/ID, metadata and a branch-scoped ServiceI
 ## Package catalogue
 
 `ServicePackages` and ordered `PackageItems` add branch-scoped catalogue definitions with unique normalized names, version tokens, independent duration/fixed validity, decimal prices and retained service/category snapshots. Composite package/service foreign keys prevent cross-branch links. Edits replace definition rows transactionally; delete is recoverable. Sales and client redemption ledgers remain future schema. See [packages.md](packages.md).
+
+## Administration additions
+
+`Coupons`, `Memberships`, `ServiceReminders`, `SalaryEntries`, `BranchSettings`, `BranchHolidays`, `ProviderCommissions` and `ProviderDocuments` persist the screenshot-driven administration flows. Employee adds private Owner profile/account metadata; Branch adds a versioned contact/hours/local-logo profile. Same-branch foreign keys, reserved natural keys, request IDs and concurrency versions protect writes. Salary stores original employee labels; uploaded blobs are protected database records, not public assets. See [add-and-manage.md](add-and-manage.md).
+
+`ManagementBranchDefaults` initializes previously added blank salon labels and zero/zero branch hours without overwriting valid operator values. The existing development database is backed up before upgrade. SQL Server scripts are generated/model-checked and need live execution verification.

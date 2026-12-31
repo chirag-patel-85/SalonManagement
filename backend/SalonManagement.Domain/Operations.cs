@@ -52,6 +52,17 @@ public sealed class ServiceImportBatch : BranchRecord
 
 public sealed class Employee : BranchRecord
 {
+    public decimal ServiceCommission { get; set; }
+    public decimal ProductCommission { get; set; }
+    public decimal MonthlySalary { get; set; }
+    public DateOnly? DateOfBirth { get; set; }
+    public string ProviderType { get; set; } = "";
+    public string EmergencyPhone { get; set; } = "";
+    public string EmergencyPerson { get; set; } = "";
+    public string Address { get; set; } = "";
+    public string Gender { get; set; } = "Unspecified";
+    public string AttendanceId { get; set; } = "";
+    public string? AccountUserId { get; set; }
     public string Name { get; set; } = "";
     public string Code { get; set; } = "";
     public string Kind { get; set; } = "Provider";

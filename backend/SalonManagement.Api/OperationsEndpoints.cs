@@ -12,6 +12,7 @@ internal static class OperationsEndpoints
     {
         var routes = app.MapGroup("/api/operations").RequireAuthorization().AddEndpointFilter(Filter);
         PackageEndpoints.Map(routes);
+        ManagementEndpoints.Map(routes);
         routes.MapGet("/summary", async (HttpContext c, SalonDbContext db) =>
         {
             var branch = Branch(c); var zone = TimeZoneInfo.FindSystemTimeZoneById(branch.TimeZoneId);
@@ -137,6 +138,9 @@ internal static class OperationsEndpoints
         item.Name = Clean(input.Name); item.Code = Clean(input.Code).ToUpperInvariant(); item.Kind = input.Kind; item.Phone = Clean(input.Phone); item.Email = Clean(input.Email);
         item.Department = Clean(input.Department); item.Speciality = Clean(input.Speciality); item.StartMinute = input.StartMinute; item.EndMinute = input.EndMinute;
         item.WorkingDays = string.Join(',', days.Distinct().Order()); item.JoinedOn = input.JoinedOn; item.IsActive = input.IsActive;
+        if (input.Profile is not null) ManagementEndpoints.ApplyProfile(item, input.Profile, c);
+        if (item.AccountUserId is not null && !item.IsActive)
+            await db.WorkspaceSessions.Where(x => x.UserId == item.AccountUserId).ExecuteDeleteAsync();
         var upcoming = await db.AppointmentItems.Where(x => x.BranchId == item.BranchId && x.ProviderId == item.Id && x.EndsAtUtc > DateTime.UtcNow && x.Appointment.Status != "Cancelled").ToListAsync();
         Check(upcoming.All(x => item.IsActive && item.Kind == "Provider" && BookingEndpoints.InWorkingHours(item, Branch(c), x.StartsAtUtc, x.EndsAtUtc)), "Reschedule or cancel future appointments before changing this provider's availability.", 409);
         Touch(item); if (id is null) db.Employees.Add(item);

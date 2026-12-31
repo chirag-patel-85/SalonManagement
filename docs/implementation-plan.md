@@ -23,3 +23,5 @@ Phase 2 operational scope (services, staff/providers, clients, enquiries, appoin
 Security, accessibility, audit events and reconciliation are part of each phase. This is a full-scope roadmap; Phases 1-3 deliver the foundation, operations and core service billing. No vendor backend code, data, URLs, images or credentials are imported.
 
 Billing revisions are deferred at the user's request. Expenses was prioritized next. All future modules must follow [data-migration.md](data-migration.md); source report mapping and reconciliation are release requirements.
+
+The Add & Manage administration delivery now includes coupon/membership definitions, service reminder rules/due preview, manual salary history/export, private provider profiles/files/rate overrides and limited schedule-only accounts, assigned branch profiles and versioned reminder/reward/holiday settings. Transactional benefit application, earned commissions/payroll, message delivery and legacy import adapters remain their respective later milestones. See [add-and-manage.md](add-and-manage.md).

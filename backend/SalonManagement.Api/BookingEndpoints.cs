@@ -110,6 +110,8 @@ internal static class BookingEndpoints
                     "All services in an appointment must be on the same branch-local day.");
             }
             Check(InWorkingHours(provider, branch, start, end), $"{provider.Name} is not working during the selected time.", 409);
+            var localDate = DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(start, TimeZoneInfo.FindSystemTimeZoneById(branch.TimeZoneId)));
+            Check(!await db.BranchHolidays.AnyAsync(x => x.BranchId == branch.Id && x.Date == localDate), "The branch is closed for a holiday on this date.", 409);
             Check(lines.All(x => x.StartsAtUtc >= end || x.EndsAtUtc <= start), "A client cannot receive overlapping services in one booking.", 409);
             var conflicts = db.AppointmentItems.Where(x => x.BranchId == branch.Id && x.AppointmentId != excludeId && x.Appointment.Status != "Cancelled" && x.StartsAtUtc < end && x.EndsAtUtc > start);
             Check(!await conflicts.AnyAsync(x => x.ProviderId == requested.ProviderId), $"{provider.Name} already has an appointment at that time.", 409);
@@ -144,7 +146,7 @@ internal static class BookingEndpoints
         var localEnd = TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(end, DateTimeKind.Utc), zone);
         var day = localStart.DayOfWeek == DayOfWeek.Sunday ? 7 : (int)localStart.DayOfWeek;
         return localStart.Date == localEnd.Date && provider.WorkingDays.Split(',').Contains(day.ToString())
-            && localStart.TimeOfDay.TotalMinutes >= provider.StartMinute && localEnd.TimeOfDay.TotalMinutes <= provider.EndMinute;
+            && localStart.TimeOfDay.TotalMinutes >= Math.Max(provider.StartMinute, branch.StartMinute) && localEnd.TimeOfDay.TotalMinutes <= Math.Min(provider.EndMinute, branch.EndMinute);
     }
 
     internal static object View(Appointment x) => new

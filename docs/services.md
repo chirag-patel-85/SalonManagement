@@ -61,6 +61,6 @@ Service/category create and update retain their existing endpoints. Manual servi
 
 ## Verification and rollout
 
-The current suite has 67 backend and 44 frontend tests. New coverage includes native inline-string XLSX without cell references (matching the source layout), schema-valid XLSX export, CSV/JSON round trips, literal formula/apostrophe text, four-decimal prices, repeated names, short/zero durations, unused categories, deletion/restore, category dependencies, stale versions, permissions, branch mapping and atomic import. See verification.md for live browser evidence.
+The current suite has 80 backend and 54 frontend tests. New coverage includes native inline-string XLSX without cell references (matching the source layout), schema-valid XLSX export, CSV/JSON round trips, literal formula/apostrophe text, four-decimal prices, repeated names, short/zero durations, unused categories, deletion/restore, category dependencies, stale versions, permissions, branch mapping and atomic import. See verification.md for live browser evidence.
 
 Both providers add `ServiceManagementImport` migrations. The local development database was backed up first. Review [services-sqlserver.sql](schema/services-sqlserver.sql) before deployment; SQL Server migration execution and concurrency remain to be checked on a configured live server. The import does not create production users or grant permissions. Source-file data is not automatically committed into a branch by implementing its importer.

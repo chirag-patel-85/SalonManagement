@@ -1,16 +1,16 @@
 # Workspace verification
 
-Verified locally on 30 December 2026 using .NET SDK 11.0.101, Node 24.24.0, React 19.3.1 and Vite 8.4.6.
+Verified locally on 31 December 2026 using .NET SDK 11.0.101, Node 24.24.0, React 19.3.1 and Vite 8.4.6.
 
 ## Automated results
 
 | Check | Result |
 |---|---|
-| Backend Release build and integration suite | **67 passed**, 0 failed: 13 foundation, 12 operational, 15 billing, 11 expense, 10 service-management and 6 package tests. |
-| Frontend Vitest / Testing Library suite | **44 passed**, 0 failed: 6 foundation/navigation, 10 operational, 6 billing, 5 autocomplete, 6 expense, 6 service-management and 5 package tests. |
+| Backend Release build and integration suite | **80 passed**, 0 failed: 13 foundation, 12 operational, 15 billing, 11 expense, 10 service-management, 6 package and 13 administration tests. |
+| Frontend Vitest / Testing Library suite | **54 passed**, 0 failed: 6 foundation/navigation, 10 operational, 6 billing, 5 autocomplete, 6 expense, 6 service-management, 5 package and 10 administration tests. |
 | Vite production build | Passed; local CSS/JS assets emitted. |
 | .NET Release publish with built frontend | Passed; output in ignored `artifacts/publish`. |
-| SQL Server migration generation | Billing, expense, service and package migrations with idempotent SQL Server scripts generated. |
+| SQL Server migration generation | Billing, expense, service, package and administration migrations with idempotent SQL Server scripts generated. |
 | EF pending-model checks | No pending model changes for SQL Server or SQLite. |
 | Reference-site dependency scan | No original-site domain, image path or supplied reference password found in application sources. |
 
@@ -93,3 +93,16 @@ Service coverage adds native XLSX read/write and Open XML schema validation, sou
 - Edit loaded the retained selections and quantities. Changing price to 1,400 saved; View showed both rows, worth 1,750, savings 350 and 20.00%.
 - Desktop layout was visually reviewed. At phone 375 × 812 and tablet 768 × 1024, no page-level horizontal overflow was measured. Phone edit fields stacked and the dialog scrolled within the viewport. Temporary overrides were reset. No browser console errors were observed. This is not a full assistive-technology audit.
 - Package work remains local and uncommitted, with no push or external deployment by this agent. Existing user changes/commits were retained. Source-file migration, sales, client entitlement/redemption and package billing are explicitly later scope; see packages.md.
+
+## Administration delivery verification — 31 December 2026
+
+- Added 13 integration tests and 10 UI tests. The complete suite passed: 80 backend and 54 frontend tests. Provider JSON/XLSX export was additionally verified in the focused private-profile test. Vite production build and Release publish passed. Both EF provider models report no pending changes, and schema/management-sqlserver.sql was regenerated after the upgrade correction.
+- Integration coverage includes coupon/membership full-field CRUD/validation/stale versions, reminder templates/active state/due dates from completed visits, salary snapshots/idempotency/conflicting retries/filter totals/recovery/exports, independent settings versions, holiday/working-hour booking constraints, assigned branch profiles/logos, Owner-only provider metadata/documents/commissions, branch isolation and schedule-only provider accounts with disabled-profile login rejection. UI coverage includes autocomplete payloads, edit-error preservation, active/inactive transitions, salary export scope, provider profile/commission/account/file flows, independent settings/holiday saves, branch editing and the provider portal.
+- The existing SQLite database was backed up to App_Data/salon-development.pre-management-backup.db. Live verification detected blank salon labels and 00:00–00:00 hours from old-row column defaults; ManagementBranchDefaults and corrected initial defaults fixed the upgrade. The new upgrade test and strengthened legacy Phase 1 upgrade test passed. Restart applied the correction; both local branches then showed Salon Workspace and 08:00–20:00.
+- Owner login and Central Studio selection succeeded. Add & Manage showed all seven new menus after existing Expenses, Services and Packages.
+- Saved synthetic coupon LOCAL10 (10%, cap 100, valid through 2035-12-31), membership Local Silver (price 1,000) and a 30-day Blow dry reminder with supported placeholders. Each appeared in its management table.
+- Selected Sam Rivera through salary autocomplete, saved a synthetic 20,000.50 salary record with a comment and saw the exact full-filter total. Native Salaries.xlsx downloaded successfully.
+- Provider Documents accepted the ignored synthetic local PNG using the real file chooser and Save photo action. The protected local photo appeared in the provider row, and a download action appeared in the dialog. Browser upload success complements the jsdom file-upload test, which dispatches submit explicitly because native required-file validity is unreliable in that environment.
+- Branches displayed only assigned local branches and the selected status. Software settings saved Birthday preference separately from the 20-points-to-1-price conversion. Reload retained both while the master delivery switch remained off. No external messages, money transfers or real user accounts were created in the live browser checks; provider account creation/isolation was tested only in disposable integration databases.
+- Desktop settings were visually reviewed; phone 375 × 812 showed stacked settings/provider controls, and tablet 768 × 1024 stayed within page width. Measured document widths were within the viewport. Named tables retain internal scrolling. No browser console errors observed during final checks; temporary viewport overrides reset. This is not a full assistive-technology audit.
+- SQL Server migration execution/concurrency, production storage/retention, benefit redemption/ledger integration, earned commissions/payroll, messaging scheduler/transport and source import adapters remain explicitly outside the delivered configuration/register scope. See add-and-manage.md. Work remains local and uncommitted; no push/deployment was performed by this agent.

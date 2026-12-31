@@ -62,6 +62,14 @@ public sealed class SalonDbContext(DbContextOptions<SalonDbContext> options)
     public DbSet<ServiceImportBatch> ServiceImportBatches => Set<ServiceImportBatch>();
     public DbSet<ServicePackage> ServicePackages => Set<ServicePackage>();
     public DbSet<PackageItem> PackageItems => Set<PackageItem>();
+    public DbSet<Coupon> Coupons => Set<Coupon>();
+    public DbSet<Membership> Memberships => Set<Membership>();
+    public DbSet<ServiceReminder> ServiceReminders => Set<ServiceReminder>();
+    public DbSet<SalaryEntry> SalaryEntries => Set<SalaryEntry>();
+    public DbSet<BranchSettings> BranchSettings => Set<BranchSettings>();
+    public DbSet<BranchHoliday> BranchHolidays => Set<BranchHoliday>();
+    public DbSet<ProviderCommission> ProviderCommissions => Set<ProviderCommission>();
+    public DbSet<ProviderDocument> ProviderDocuments => Set<ProviderDocument>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -70,6 +78,7 @@ public sealed class SalonDbContext(DbContextOptions<SalonDbContext> options)
         BillingModel.Configure(builder);
         ExpenseModel.Configure(builder);
         PackageModel.Configure(builder);
+        ManagementModel.Configure(builder);
         builder.Entity<ApplicationUser>().Property(x => x.DisplayName).HasMaxLength(120);
         builder.Entity<Branch>(b =>
         {

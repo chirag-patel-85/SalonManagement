@@ -18,7 +18,7 @@ public sealed record EmployeeInput(
     [property: MaxLength(256)] string Email = "", [property: MaxLength(80)] string Department = "",
     [property: MaxLength(120)] string Speciality = "",
     int StartMinute = 540, int EndMinute = 1080, string WorkingDays = "1,2,3,4,5,6",
-    DateOnly? JoinedOn = null, bool IsActive = true, Guid? Version = null);
+    DateOnly? JoinedOn = null, bool IsActive = true, Guid? Version = null, ProviderProfileInput? Profile = null);
 public sealed record ClientInput(
     [property: Required, MaxLength(120)] string Name,
     [property: Required, MaxLength(30)] string Phone,

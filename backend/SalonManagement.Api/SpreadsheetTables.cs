@@ -56,7 +56,7 @@ internal static class SpreadsheetTables
         return rows;
     }
 
-    public static byte[] Write(string[] headers, IEnumerable<string[]> rows)
+    public static byte[] Write(string[] headers, IEnumerable<string[]> rows, string sheetName = "Services")
     {
         using var stream = new MemoryStream();
         using (var document = SpreadsheetDocument.Create(stream, SpreadsheetDocumentType.Workbook))
@@ -64,14 +64,14 @@ internal static class SpreadsheetTables
             var workbook = document.AddWorkbookPart(); workbook.Workbook = new Workbook();
             var part = workbook.AddNewPart<WorksheetPart>();
             var data = new SheetData(); part.Worksheet = new Worksheet(data);
-            var sheets = workbook.Workbook.AppendChild(new Sheets()); sheets.Append(new Sheet { Id = workbook.GetIdOfPart(part), SheetId = 1, Name = "Services" });
+            var sheets = workbook.Workbook.AppendChild(new Sheets()); sheets.Append(new Sheet { Id = workbook.GetIdOfPart(part), SheetId = 1, Name = sheetName });
             foreach (var values in new[] { headers }.Concat(rows))
             {
                 var row = new Row();
                 for (var column = 0; column < values.Length; column++)
                 {
                     var value = values[column];
-                    var numeric = !ReferenceEquals(values, headers) && headers[column] is "Price" or "Membership price" or "Reward point";
+                    var numeric = !ReferenceEquals(values, headers) && headers[column] is "Price" or "Membership price" or "Reward point" or "Amount" or "Monthly salary" or "Service commission" or "Product commission";
                     row.Append(numeric ? new Cell { DataType = CellValues.Number, CellValue = new CellValue(value) }
                         : new Cell { DataType = CellValues.InlineString, InlineString = new InlineString(new Text(value) { Space = SpaceProcessingModeValues.Preserve }) });
                 }

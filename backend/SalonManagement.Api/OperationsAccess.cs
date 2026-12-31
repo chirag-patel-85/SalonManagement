@@ -23,6 +23,9 @@ internal static class OperationsAccess
     public static async ValueTask<object?> Filter(EndpointFilterInvocationContext invocation, EndpointFilterDelegate next)
     {
         var context = invocation.HttpContext;
+        if (context.User.IsInRole(SalonManagement.Application.Roles.ServiceProvider)
+            && context.Request.Path != "/api/operations/my-schedule")
+            return Results.Problem(statusCode: 403, title: "Provider accounts can access only their own schedule.");
         var db = context.RequestServices.GetRequiredService<SalonDbContext>();
         var userId = context.User.FindFirstValue(ClaimTypes.NameIdentifier)!;
         var sessionId = Guid.Parse(context.User.FindFirstValue("workspace_session")!);
