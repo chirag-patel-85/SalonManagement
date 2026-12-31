@@ -42,6 +42,10 @@ public sealed class AuditEvent
 public sealed class SalonDbContext(DbContextOptions<SalonDbContext> options)
     : IdentityDbContext<ApplicationUser>(options)
 {
+    public DbSet<ProductVendor> ProductVendors => Set<ProductVendor>();
+    public DbSet<StockPurchase> StockPurchases => Set<StockPurchase>();
+    public DbSet<StockPurchaseLine> StockPurchaseLines => Set<StockPurchaseLine>();
+    public DbSet<ProductImportBatch> ProductImportBatches => Set<ProductImportBatch>();
     public DbSet<StockProduct> StockProducts => Set<StockProduct>();
     public DbSet<StockLot> StockLots => Set<StockLot>();
     public DbSet<StockMovement> StockMovements => Set<StockMovement>();
@@ -86,6 +90,7 @@ public sealed class SalonDbContext(DbContextOptions<SalonDbContext> options)
         ManagementModel.Configure(builder);
         ClientModel.Configure(builder);
         InventoryModel.Configure(builder);
+        PurchasingModel.Configure(builder);
         builder.Entity<ApplicationUser>().Property(x => x.DisplayName).HasMaxLength(120);
         builder.Entity<Branch>(b =>
         {

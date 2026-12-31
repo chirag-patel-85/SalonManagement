@@ -11,6 +11,14 @@ internal static class InventoryModel
             b.ToTable("StockProducts"); b.Property(x => x.Name).HasMaxLength(300); b.Property(x => x.NormalizedName).HasMaxLength(300);
             b.Property(x => x.Unit).HasMaxLength(20); b.Property(x => x.PackSize).HasPrecision(28, 12);
             b.HasIndex(x => new { x.BranchId, x.NormalizedName }).IsUnique();
+            b.Property(x => x.Barcode).HasMaxLength(100); b.Property(x => x.NormalizedBarcode).HasMaxLength(100);
+            b.Property(x => x.SourceSystem).HasMaxLength(80).HasDefaultValue("salon-workspace"); b.Property(x => x.SourceRecordId).HasMaxLength(200);
+            b.HasIndex(x => new { x.BranchId, x.NormalizedBarcode }).IsUnique().HasFilter("[NormalizedBarcode] IS NOT NULL");
+            b.HasIndex(x => new { x.BranchId, x.SourceSystem, x.SourceRecordId }).IsUnique().HasFilter("[SourceRecordId] IS NOT NULL");
+        });
+        builder.Entity<ProductImportBatch>(b => {
+            b.ToTable("ProductImportBatches"); b.Property(x => x.FileName).HasMaxLength(150); b.Property(x => x.UserId).HasMaxLength(450);
+            b.HasIndex(x => new { x.BranchId, x.RequestId }).IsUnique().HasFilter("[RequestId] IS NOT NULL");
         });
         builder.Entity<StockLot>(b => {
             b.ToTable("StockLots"); b.Property(x => x.LotNumber).HasMaxLength(100); b.Property(x => x.SourceSystem).HasMaxLength(80);

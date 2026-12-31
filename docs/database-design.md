@@ -12,7 +12,11 @@ ClientImportBatches stores the preview filename, actor, rows, selected commit ro
 
 ## Current stock schema
 
-StockProducts holds product/pack/unit/sale price, StockLots holds opening/current decimal(28,12) quantities, expiry and source identity, StockMovements retains opening/bill/void deltas and invoice links, and StockImportBatches supports preview/selected commit replay. Composite branch foreign keys protect all links. InvoiceLines now accepts a nullable ServiceId and optional ProductId, preserving existing service references. Issue/void shares the branch transaction lock to prevent overselling and retain exact lot reversals. See [Stocks](stocks.md) for precision, migration and snapshot boundaries.
+StockProducts holds product/pack/unit/sale price plus nullable MRP, unique optional barcode, reward settings and source provenance. ProductImportBatches stores versioned matched-row review and selected import commits. StockLots holds opening/current decimal(28,12) quantities, expiry and source identity, StockMovements retains opening/bill/void deltas and invoice links, and StockImportBatches supports preview/selected commit replay. Composite branch foreign keys protect all links. InvoiceLines now accepts a nullable ServiceId and optional ProductId, preserving existing service references. Issue/void shares the branch transaction lock to prevent overselling and retain exact lot reversals. See [Stocks](stocks.md) for precision, migration and snapshot boundaries.
+
+## Vendor purchase schema
+
+ProductVendors, StockPurchases and StockPurchaseLines now persist supplier receipt snapshots and charges/paid amounts. StockLots.PurchaseLineId/SalePriceMinor and StockMovements.PurchaseId link physical receipts to stock. Branch-safe foreign keys, vendor invoice/request uniqueness, optimistic product/vendor checks and the shared branch write lock protect receipt posting. See [Purchasing](purchasing.md).
 
 ## Current billing schema (Phase 3)
 

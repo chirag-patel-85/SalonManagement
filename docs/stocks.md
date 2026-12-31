@@ -7,8 +7,8 @@ Products & stock now opens a persistent React workspace with Available stock and
 - Available stock groups remaining quantities by product across lots that are undated or expire today/later in the branch timezone. Unknown expiry is explicitly labelled. Zero balances are omitted.
 - Expired stock lists individual remaining lots with lot number, product, quantity/total pack content, optional purchase price, sale price and expiry date. Expiry before the branch's current date is expired; it cannot be sold.
 - Search product/lot text, product autocomplete, expiry range, column sorting and 10/25/50/100-row pagination. Filter/Clear controls and no-result recovery are available. History and filters remain branch scoped.
-- View history shows dated opening credits, product bill debits and bill-void credits, source/client, lot, quantities and pack totals. Invoice movements link to `#/workspace/billing?invoice=<local invoice ID>`, opening the exact saved invoice. Opening imports do not invent historical invoices or vendors.
-- Operational staff can read stock/history and bill products. Owner-only import/export controls are enforced by the API, with existing login, branch, CSRF and provider restrictions.
+- View history shows dated opening/vendor-purchase credits, product bill debits and bill-void credits, source/client, lot, quantities and pack totals. Purchase movements link to their saved receipt through Add stock. Invoice movements link to `#/workspace/billing?invoice=<local invoice ID>`, opening the exact saved invoice. Opening imports do not invent historical invoices or vendors.
+- Operational staff can read stock/history and bill products. Owner-only import/export and vendor-purchase posting controls are enforced by the API, with existing login, branch, CSRF and provider restrictions.
 
 ## Source workbook and opening imports
 
@@ -63,3 +63,5 @@ Invoice create/update lines accept `{serviceId, quantity}` or `{serviceId:null, 
 ## Validation
 
 Twelve integration tests cover source-compatible XLSX and pack parsing, expiry boundaries/filters/paging, FEFO/void/replay, stock conflicts, concurrent issue, duplicate product lines, atomic selected imports, native format round trips, role/branch/CSRF and export/history scoping. Six stock UI tests plus two billing tests cover tabs, filters/sort/page, history invoice link/date, report versus migration export, selected import/error preservation, permissions, product autocomplete and exact invoice deep links. Full suite: 106 backend / 71 frontend tests passed. Production build, Release publish, both EF model checks and SQL Server script generation passed. Live evidence is recorded in verification.md.
+
+Vendor receipts are now implemented through [Add stock](purchasing.md). Native lot backups include an optional Lot sale price, separate from the product master sale price, and retain it when importing opening balances. Purchase receipts themselves require their own document migration; stock backups remain balance snapshots.

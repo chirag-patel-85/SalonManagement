@@ -1,0 +1,3 @@
+export default function ProductsNav({ current }) {
+  return <nav className="stock-tabs" aria-label="Products navigation"><a className={`button ${current === 'stocks' ? 'primary' : 'secondary'}`} href="#/workspace/inventory" aria-current={current === 'stocks' ? 'page' : undefined}>Current stocks</a><a className={`button ${current === 'products' ? 'primary' : 'secondary'}`} href="#/workspace/products" aria-current={current === 'products' ? 'page' : undefined}>Product list</a><a className={`button ${current === 'add-stock' ? 'primary' : 'secondary'}`} href="#/workspace/add-stock" aria-current={current === 'add-stock' ? 'page' : undefined}>Add stock</a></nav>;
+}

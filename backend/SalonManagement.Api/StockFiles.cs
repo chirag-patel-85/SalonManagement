@@ -9,15 +9,18 @@ using static SalonManagement.Api.OperationsAccess;
 namespace SalonManagement.Api;
 
 internal sealed record StockRow(int Row, string Name, decimal PackSize, string Unit, decimal Quantity, long Price,
-    long? PurchasePrice, string Lot, DateOnly? Expiry, string SourceSystem, string SourceId, string Metadata, List<string> Errors);
+    long? PurchasePrice, string Lot, DateOnly? Expiry, string SourceSystem, string SourceId, string Metadata, List<string> Errors, long? LotSalePrice = null);
 
 internal static class StockFiles
 {
     public const string Schema = "salon.stock.v1";
-    public static readonly string[] Headers = ["Product name", "Quantity", "Pack size", "Unit", "Sale price", "Purchase price", "Lot no", "Expiry date", "Source system", "Source ID", "Branch", "Currency", "Source metadata", "Schema version"];
+    public static readonly string[] Headers = ["Product name", "Quantity", "Pack size", "Unit", "Sale price", "Purchase price", "Lot no", "Expiry date", "Source system", "Source ID", "Branch", "Currency", "Source metadata", "Schema version", "Lot sale price"];
     static string Key(string value) => new(value.Where(char.IsLetterOrDigit).Select(char.ToLowerInvariant).ToArray());
     public static string Hash(string value) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(value)));
-    public static string Fingerprint(StockRow r) => Hash(JsonSerializer.Serialize(new { r.Name, r.PackSize, r.Unit, r.Quantity, r.Price, r.PurchasePrice, r.Lot, r.Expiry, r.Metadata }));
+    public static string Fingerprint(StockRow r) {
+        var original = JsonSerializer.Serialize(new { r.Name, r.PackSize, r.Unit, r.Quantity, r.Price, r.PurchasePrice, r.Lot, r.Expiry, r.Metadata });
+        return Hash(r.LotSalePrice == null ? original : original + "|lot-sale=" + r.LotSalePrice);
+    }
     public static List<StockRow> Parse(StockFileInput input, string branch, string currency)
     {
         Validate(input); Check(Regex.IsMatch(input.SourceSystem, "^[A-Za-z0-9_.-]{1,80}$"), "Use a source system of letters, digits, dot, dash or underscore.");
@@ -85,7 +88,9 @@ internal static class StockFiles
             if (!Regex.IsMatch(system, "^[A-Za-z0-9_.-]{1,80}$") || source.Length > 200 || lot.Length > 100) errors.Add("Source or lot identifiers exceed supported limits.");
             var metadata = Get("Source metadata"); if (metadata.Length == 0) metadata = JsonSerializer.Serialize(record);
             try { using var doc = JsonDocument.Parse(metadata, new JsonDocumentOptions { MaxDepth = 10 }); if (doc.RootElement.ValueKind != JsonValueKind.Object || metadata.Length > 20000) errors.Add("Source metadata must be a JSON object up to 20,000 characters."); } catch (JsonException) { errors.Add("Invalid source metadata JSON."); }
-            rows.Add(new StockRow(index + 2, name, pack, unit.ToUpperInvariant(), quantity, (long)decimal.Round(price * 100), purchase is null ? null : (long)decimal.Round(purchase.Value * 100), lot, expiry, system, source, metadata, errors));
+            var lotSaleText = Get("Lot sale price"); decimal? lotSale = lotSaleText.Length > 0 ? Number(lotSaleText, "Lot sale price") : null;
+            if (lotSale != null && decimal.Round(lotSale.Value, 2) != lotSale) errors.Add("Lot sale price supports two decimal places.");
+            rows.Add(new StockRow(index + 2, name, pack, unit.ToUpperInvariant(), quantity, (long)decimal.Round(price * 100), purchase is null ? null : (long)decimal.Round(purchase.Value * 100), lot, expiry, system, source, metadata, errors, lotSale == null ? null : (long)decimal.Round(lotSale.Value * 100)));
         }
         var seen = new HashSet<string>(); foreach (var row in rows) if (!seen.Add(row.SourceSystem + "|" + row.SourceId)) row.Errors.Add("Duplicate source identity within this file.");
         return rows;

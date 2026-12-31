@@ -4,6 +4,8 @@ import { api, resetCsrf } from './api.js';
 import OperationsContent from './operations/OperationsContent.jsx';
 import Billing from './billing/Billing.jsx';
 import Stock from './stock/Stock.jsx';
+import Products from './products/Products.jsx';
+import AddStock from './purchasing/AddStock.jsx';
 import Expenses from './expenses/Expenses.jsx';
 import Packages from './packages/Packages.jsx';
 import Management from './management/Management.jsx';
@@ -26,6 +28,8 @@ const modules = [
   { id: 'billing', name: 'Billing', icon: CreditCard, phase: 3 },
   { id: 'clients', name: 'Clients', icon: Users, phase: 2 },
   { id: 'feedback', name: 'Feedback', icon: MessageSquare, phase: 7 },
+  { id: 'add-stock', name: 'Add stock', icon: Package, group: 'products' },
+  { id: 'products', name: 'Product list', icon: Package, group: 'products' },
   { id: 'inventory', name: 'Products & stock', icon: Package, phase: 4 },
   { id: 'reports', name: 'Reports', icon: ChartNoAxesCombined, phase: 7 },
   { id: 'expenses', name: 'Expenses', icon: CreditCard, group: 'manage' },
@@ -47,6 +51,8 @@ const summaries = {
   billing: 'Create bills and keep payments, advances, and balances in order.',
   clients: 'Make every visit personal with client profiles and visit history.',
   feedback: 'Listen to your clients and make every experience a little better.',
+  'add-stock': 'Receive vendor purchases and keep stock, costs and dues together.',
+  products: 'Maintain your product catalogue, prices, volumes and barcodes.',
   inventory: 'Manage your products, purchases, and daily salon consumption.',
   reports: 'Understand your salon through sales, collection, and team reports.',
   calendar: 'A clear view of every provider and every appointment.',
@@ -134,7 +140,7 @@ function Workspace({ session, onChangeBranch, onLogout }) {
     {menuOpen && <button className="mobile-scrim" aria-label="Close navigation" onClick={() => setMenuOpen(false)} />}
     <div className="workspace-body"><header className="workspace-header"><div className="breadcrumb"><button className="icon-button mobile-toggle" aria-label="Open navigation" aria-expanded={menuOpen} aria-controls="workspace-navigation" onClick={() => setMenuOpen(true)}><Menu size={21} /></button><span>Workspace</span><span>/</span><strong>{module.name}</strong></div><button className="branch-switch" onClick={onChangeBranch} aria-label="Change branch"><Building2 size={16} /><span>{branch.name}</span><ChevronDown size={15} /></button></header>
       <main className="dashboard-content" id="main-content" tabIndex={-1}><div className="page-heading"><div><span className="section-kicker">{module.id === 'dashboard' ? 'A NEW DAY, A LITTLE MORE POSSIBILITY' : 'YOUR SALON, CONNECTED'}</span><h1>{module.id === 'dashboard' ? `Hello, ${session.user.displayName.split(' ')[0]}.` : module.name}</h1><p className="muted">{module.id === 'dashboard' ? 'Your space to make every day run a little smoother.' : summaries[module.id]}</p></div><span className="today-label"><CalendarDays size={16} />{today}</span></div>
-      {module.management ? <Management key={`${module.id}-${session.selectedBranch.id}`} moduleId={module.id} session={session} /> : module.id === 'packages' ? <Packages key={session.selectedBranch.id} session={session} /> : module.id === 'expenses' ? <Expenses key={session.selectedBranch.id} session={session} /> : module.id === 'inventory' ? <Stock key={session.selectedBranch.id} session={session} /> : module.id === 'billing' ? <Billing key={session.selectedBranch.id} session={session} /> : ['dashboard', 'services', 'employees', 'clients', 'enquiries', 'appointments', 'calendar'].includes(module.id) ? <OperationsContent moduleId={module.id} session={session} /> : <section className="module-placeholder"><span className="placeholder-icon"><module.icon size={35} strokeWidth={1.25} /></span><span className="subtle-tag">PLANNED FOR PHASE {module.phase}</span><h2>A little more is on its way.</h2><p>This module is part of the delivery plan.<br />It isn’t available in the current foundation release.</p><a className="button primary" href="#/workspace/dashboard">Back to overview <ArrowRight size={17} /></a></section>}
+      {module.management ? <Management key={`${module.id}-${session.selectedBranch.id}`} moduleId={module.id} session={session} /> : module.id === 'packages' ? <Packages key={session.selectedBranch.id} session={session} /> : module.id === 'expenses' ? <Expenses key={session.selectedBranch.id} session={session} /> : module.id === 'add-stock' ? <AddStock key={session.selectedBranch.id} session={session} /> : module.id === 'products' ? <Products key={session.selectedBranch.id} session={session} /> : module.id === 'inventory' ? <Stock key={session.selectedBranch.id} session={session} /> : module.id === 'billing' ? <Billing key={session.selectedBranch.id} session={session} /> : ['dashboard', 'services', 'employees', 'clients', 'enquiries', 'appointments', 'calendar'].includes(module.id) ? <OperationsContent moduleId={module.id} session={session} /> : <section className="module-placeholder"><span className="placeholder-icon"><module.icon size={35} strokeWidth={1.25} /></span><span className="subtle-tag">PLANNED FOR PHASE {module.phase}</span><h2>A little more is on its way.</h2><p>This module is part of the delivery plan.<br />It isn’t available in the current foundation release.</p><a className="button primary" href="#/workspace/dashboard">Back to overview <ArrowRight size={17} /></a></section>}
       <footer className="workspace-footer"><span>Salon Workspace</span><span>Built around your everyday.</span></footer></main></div></div>;
 }
 function StatusCard({ icon: Icon, title, text, detail }) { return <article className="status-card"><div className="status-card-top"><span className="status-icon"><Icon size={20} strokeWidth={1.5} /></span><Check size={15} className="success-check" /></div><h3>{title}</h3><strong>{detail}</strong><p>{text}</p></article>; }

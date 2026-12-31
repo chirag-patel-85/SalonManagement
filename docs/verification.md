@@ -6,11 +6,11 @@ Verified locally on 31 December 2026 using .NET SDK 11.0.101, Node 24.24.0, Reac
 
 | Check | Result |
 |---|---|
-| Backend Release build and integration suite | **106 passed**, 0 failed: 13 foundation, 12 operational, 15 billing, 11 expense, 10 service-management, 6 package, 13 administration, 14 client-directory and 12 stock tests. |
-| Frontend Vitest / Testing Library suite | **71 passed**, 0 failed: 6 foundation/navigation, 10 operational, 8 billing, 5 autocomplete, 6 expense, 6 service-management, 5 package, 10 administration, 9 client-directory and 6 stock tests. |
+| Backend Release build and integration suite | **130 passed**, 0 failed: 13 foundation, 12 operational, 15 billing, 11 expense, 10 service-management, 6 package, 13 administration, 14 client-directory, 12 stock, 13 product-catalogue and 11 purchase tests. |
+| Frontend Vitest / Testing Library suite | **85 passed**, 0 failed: 6 foundation/navigation, 10 operational, 8 billing, 5 autocomplete, 6 expense, 6 service-management, 5 package, 10 administration, 9 client-directory, 6 stock, 7 product-catalogue and 7 purchase tests. |
 | Vite production build | Passed; local CSS/JS assets emitted. |
 | .NET Release publish with built frontend | Passed; output in ignored `artifacts/publish`. |
-| SQL Server migration generation | Billing, expense, service, package, administration, client and stock migrations with idempotent SQL Server scripts generated. |
+| SQL Server migration generation | Billing, expense, service, package, administration, client, stock, product and vendor-purchase migrations with idempotent SQL Server scripts generated. |
 | EF pending-model checks | No pending model changes for SQL Server or SQLite. |
 | Reference-site dependency scan | No original-site domain, image path or supplied reference password found in application sources. |
 
@@ -127,3 +127,29 @@ Service coverage adds native XLSX read/write and Open XML schema validation, sou
 - Phone 375 x 812 and tablet 768 x 1024: document widths remained within viewport; stock tables scroll within their named regions. Overrides reset. No browser console errors observed.
 - Final complete backend suite: 106 passed. Complete frontend suite: 71 passed; focused stock UI tests also passed after quantity-display changes. Production Vite build and .NET Release publish passed. Both EF models have no pending changes and the idempotent SQL Server script includes both stock migrations.
 - SQL Server live execution/concurrency is still a deployment check. Purchase/vendor documents, consumption, transfers, adjustments and historical ledger migration are separate planned modules. Importing current balances does not recreate them.
+
+## Product list verification
+
+- Full backend suite: 116 passed, zero failed. Full frontend suite: 78 passed, zero failed. Production Vite build and .NET Release publish passed. Both EF provider model checks report no pending changes. Idempotent products-sqlserver.sql generated for deployment review; no live SQL Server application was performed.
+- Applied the ProductCatalogue SQLite migration after backing up the local Development database to salon-development.pre-products-backup.db. Existing stock products retain unknown MRP; it is not fabricated from their sale price.
+- Running HTTP API smoke: created a synthetic 50 ML product with barcode 00000998 and MRP 175; changed MRP to 195 and verified sale price remained 175 after reloading. Imported one synthetic 100 ML catalogue row with barcode 00000999 through preview/commit and verified repeat preview classified it AlreadyImported.
+- Stock quantities before/after catalogue operations matched. Existing invoice IDs/numbers/status/totals, service/product line references/descriptions/quantities/prices, stock lots and stock movements exactly matched the pre-upgrade SQLite backup after migration and the synthetic catalogue smoke.
+- No real legacy product workbook was supplied or imported. The supplied screenshot is a functionality reference. Synthetic catalogue records remain in the local Development database only.
+- Live browser visual/responsive verification could not run: the browser tool failed during startup while writing its runtime assets, including after a reset. UI behavior is covered by seven new Testing Library tests and the full regression/build checks; live visual inspection remains unverified for this Product list increment.
+
+## SDK diagnosis and supplied product report follow-up
+
+- Reproduced MSB4236 with the installed Visual Studio 2026 18.10 MSBuild 18.10.1.42706. SDK 11.0.101 is installed and requires minimum MSBuild 18.11.0 to load. Supported net11.0 IDE targeting requires Visual Studio 18.12+, as documented by Microsoft. The user chose to update the IDE personally. No installed IDE, global SDK environment or target framework was changed.
+- `scripts/check-dotnet.ps1` reports this mismatch. Both reported csproj files resolve TargetFramework=net11.0 with `dotnet msbuild -getProperty:TargetFramework`; SDK-bundled command-line builds succeed.
+- Product imports now accept legacy MRP-only/combined-volume reports and sale-price-only upload layouts without equating MRP with sale price. Missing legacy MRP is retained as unknown for new rows or preserved for matched updates. Price mapping previews use a v2 envelope, preventing an older preview from committing under the new interpretation.
+- Supplied Grooming Lounge (3).xlsx: 1,296 rows in Sheet1 with Product name/MRP/Volume/Reward/Barcode, no formulas. Live API preview: 1,273 Ready, 23 Invalid. Errors comprise 12 zero-volume rows and 13 duplicate-name/source rows with two overlaps. No rows were committed. Details saved locally in ignored artifacts/product-import-review.json.
+- Follow-up validation: all 13 product API tests and 7 product UI tests passed. A subsequent focused sale-price-only test also passed after ensuring preview displays the effective preserved MRP. Vite production build and Release publish passed. No schema migration was needed. Previous complete regression totals remain 116 backend / 78 frontend; the newly expanded complete backend suite was not rerun for this isolated parser change.
+
+## Add stock / purchase verification
+
+- Complete backend regression: 130 passed, zero failed. Complete frontend regression: 85 passed, zero failed. Production Vite build and Release publish passed. SQL Server and SQLite EF models report no pending changes; idempotent purchases-sqlserver.sql generated. SQL Server live execution remains unverified.
+- Backed up the local Development database to salon-development.pre-purchases-backup.db, then applied VendorPurchases successfully. Existing stock lots and movement links were preserved through the SQLite rebuild. As with earlier FK rebuilds, keep the backup for interruption recovery.
+- Running API smoke: quote for synthetic DEMO-PUR-001 created no purchase. Confirmation recorded a new synthetic vendor and two units, subtotal160, percent discount16, tax25.92, shipping20, total189.92, paid50, due139.92. Reload returned the saved receipt with its assigned PUR lot identifier.
+- Repeating the same request returned the same purchase without duplicate quantity. Stock history returned Inventory purchase, credit2 and the saved PurchaseId. Catalogue MRP/sale price remained unchanged with the update-prices option off.
+- Existing invoice IDs/numbers/status/totals and invoice line quantities/prices/descriptions matched the pre-upgrade backup. Every pre-existing stock lot retained its original opening/current quantity. Only the synthetic receipt, supplier, lot and movement were added by the live smoke. No real supplier purchase data was imported or posted.
+- A live visual/responsive browser check was blocked by the browser tool's runtime asset startup failure. No browser actions occurred; UI behavior is covered by the seven new Testing Library tests and the complete frontend/build run. Add Stock visual verification remains unverified.
