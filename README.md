@@ -30,12 +30,13 @@ Open **http://localhost:5173**. Vite binds to loopback and forwards `/api` to **
 
 ### Synthetic Development accounts
 
-| Email | Password | Branches |
+| Email or username | Password | Branches |
 |---|---|---|
 | owner@salon.local | LocalDemo!2026 | Central Studio and Riverside Studio |
 | reception@salon.local | LocalDemo!2026 | Central Studio only |
+| admin | Admin@123 | Central Studio and Riverside Studio (Owner) |
 
-These are new project fixtures, not imported accounts. Seeding is allowed **only in Development** and only when `DevelopmentSeed:Enabled=true`. Override the seed password with `DevelopmentSeed__Password` **before the first run**. Seeding does not reset an existing password. Never enable demo seeding or deploy these accounts as real users.
+These are new project fixtures, not imported accounts. Seeding is allowed **only in Development** and only when `DevelopmentSeed:Enabled=true`. Override the seed password with `DevelopmentSeed__Password` **before the first run**. The admin account uses the explicitly requested demo password above; the general seed-password override applies to the email-based fixtures. Seeding does not reset an existing password. Never enable demo seeding or deploy these accounts as real users.
 
 Sign in → select a branch → maintain services and providers → create a client or convert an enquiry → book an appointment → view it on the calendar. Change branch from the header; records are isolated to that branch. The owner can maintain catalogue/team records; the receptionist can read them and manage clients, enquiries and bookings. Synthetic starter services, team members and a client are created in each Development branch.
 

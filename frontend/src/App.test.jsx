@@ -36,7 +36,7 @@ beforeEach(() => {
 async function signIn() {
   const actor = userEvent.setup();
   render(<App />);
-  await actor.type(await screen.findByLabelText('Email address'), 'owner@salon.local');
+  await actor.type(await screen.findByLabelText('Email or username'), 'owner@salon.local');
   await actor.type(screen.getByLabelText('Password', { exact: true }), 'LocalDemo!2026');
   await actor.click(screen.getByRole('button', { name: 'Sign in', exact: true }));
   return actor;
@@ -62,7 +62,7 @@ it('signs in, requires a branch, switches branches, and signs out', async () => 
   await actor.click(screen.getByRole('button', { name: 'Open workspace' }));
   await waitFor(() => expect(screen.getByRole('button', { name: 'Change branch' })).toHaveTextContent('Riverside Studio'));
   await actor.click(screen.getByRole('button', { name: 'Sign out' }));
-  expect(await screen.findByLabelText('Email address')).toBeInTheDocument();
+  expect(await screen.findByLabelText('Email or username')).toBeInTheDocument();
   expect(requests.filter(x => x.options.method === 'POST').every(x => x.options.headers['X-CSRF-TOKEN'] === 'test-token')).toBe(true);
 });
 
@@ -79,7 +79,7 @@ it('recovers when the session expires', async () => {
   await screen.findByRole('heading', { name: 'Hello, Alex.' });
   signedIn = false;
   await userEvent.click(screen.getByRole('button', { name: 'Change branch' }));
-  expect(await screen.findByLabelText('Email address')).toBeInTheDocument();
+  expect(await screen.findByLabelText('Email or username')).toBeInTheDocument();
 });
 
 it('opens the working stock workspace', async () => {
@@ -104,3 +104,5 @@ it('opens Expenses as the first Add & Manage item', async () => {
   expect(screen.getByRole('link', { name: 'Packages', exact: true })).toHaveAttribute('aria-current', 'page');
   expect(screen.getByRole('link', { name: 'Expenses', exact: true })).not.toHaveAttribute('aria-current');
 });
+
+it('accepts the admin username without email-format validation',async()=>{const actor=userEvent.setup();render(<App/>);await actor.type(await screen.findByLabelText('Email or username'),'admin');await actor.type(screen.getByLabelText('Password',{exact:true}),'Admin@123');await actor.click(screen.getByRole('button',{name:'Sign in',exact:true}));await screen.findByRole('button',{name:'Open workspace'});const request=requests.find(r=>r.path==='/api/auth/login');expect(JSON.parse(request.options.body)).toEqual({email:'admin',password:'Admin@123'});});

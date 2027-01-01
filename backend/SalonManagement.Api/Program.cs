@@ -137,13 +137,14 @@ app.MapPost("/api/auth/login", async (LoginRequest input, HttpContext context,
 {
     var errors = new List<ValidationResult>();
     if (!Validator.TryValidateObject(input, new ValidationContext(input), errors, true))
-        return Results.Problem(statusCode: 400, title: "Enter a valid email and password.");
-    var user = await users.FindByEmailAsync(input.Email.Trim());
+        return Results.Problem(statusCode: 400, title: "Enter an email or username and password.");
+    var identifier = input.Email.Trim();
+    var user = await users.FindByNameAsync(identifier) ?? await users.FindByEmailAsync(identifier);
     if (user is null || !user.IsActive || await db.Employees.AnyAsync(x => x.AccountUserId == user.Id && !x.IsActive))
-        return Results.Problem(statusCode: 401, title: "Email or password is incorrect, or the account is temporarily locked.");
+        return Results.Problem(statusCode: 401, title: "Email/username or password is incorrect, or the account is temporarily locked.");
     var result = await signIn.CheckPasswordSignInAsync(user, input.Password, lockoutOnFailure: true);
     if (!result.Succeeded)
-        return Results.Problem(statusCode: 401, title: "Email or password is incorrect, or the account is temporarily locked.");
+        return Results.Problem(statusCode: 401, title: "Email/username or password is incorrect, or the account is temporarily locked.");
     // Signing in again replaces and revokes the previous browser session.
     if (Guid.TryParse(context.User.FindFirstValue("workspace_session"), out var oldId))
     {

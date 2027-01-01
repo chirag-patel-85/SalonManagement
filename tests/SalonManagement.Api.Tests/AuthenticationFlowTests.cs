@@ -51,6 +51,18 @@ public sealed class AuthenticationFlowTests : IDisposable
         Post("/api/auth/login", new { email, password });
 
     [Fact]
+    public async Task Added_admin_username_can_sign_in_as_owner_and_access_assigned_branches()
+    {
+        Assert.Equal(HttpStatusCode.OK, (await Login("admin", "Admin@123")).StatusCode);
+        var session = await client.GetFromJsonAsync<JsonElement>("/api/auth/me");
+        Assert.Contains("Owner", session.GetProperty("user").GetProperty("roles").EnumerateArray().Select(x => x.GetString()));
+        var branches = await client.GetFromJsonAsync<JsonElement>("/api/branches");
+        Assert.Equal(2, branches.GetArrayLength());
+        Assert.Equal(HttpStatusCode.OK, (await Post("/api/session/branch", new { branchId = DevelopmentSeed.CentralId })).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/api/reports/history")).StatusCode);
+    }
+
+    [Fact]
     public async Task Anonymous_requests_return_401_without_html_redirects()
     {
         foreach (var path in new[] { "/api/auth/me", "/api/branches", "/api/workspace" })
@@ -146,7 +158,7 @@ public sealed class AuthenticationFlowTests : IDisposable
     [Fact]
     public async Task Invalid_input_returns_400_and_unknown_api_routes_return_404()
     {
-        Assert.Equal(HttpStatusCode.BadRequest, (await Post("/api/auth/login", new { email = "bad-email", password = "x" })).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await Post("/api/auth/login", new { email = "", password = "x" })).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync("/api/not-a-route")).StatusCode);
     }
 

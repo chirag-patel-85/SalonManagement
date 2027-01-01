@@ -216,3 +216,7 @@ Before delivering any UI code, verify:
 - [ ] Responsive: 375px, 768px, 1024px, 1440px
 - [ ] No content hidden behind fixed navbars
 - [ ] No horizontal scroll on mobile
+
+## Workspace width preference
+
+Use the entire available width beside the sidebar on every workspace page. The main content has no maximum width or centered auto margins. Keep 20px desktop/tablet side padding and the existing 16px mobile padding; wide data tables scroll within their own region. Match header side padding to the content. This user preference overrides earlier centered workspace sizing.

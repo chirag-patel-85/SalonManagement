@@ -26,6 +26,7 @@ public static class DevelopmentSeed
 
         await AddUser("owner@salon.local", "Alex Morgan", Roles.Owner, [CentralId, RiversideId]);
         await AddUser("reception@salon.local", "Jamie Taylor", Roles.Receptionist, [CentralId]);
+        await AddUser("admin@salon.local", "Admin", Roles.Owner, [CentralId, RiversideId], "admin", "Admin@123");
         foreach (var branchId in new[] { CentralId, RiversideId })
         {
             if (!await db.ServiceCategories.AnyAsync(x => x.BranchId == branchId))
@@ -45,13 +46,20 @@ public static class DevelopmentSeed
             await db.SaveChangesAsync();
         }
 
-        async Task AddUser(string email, string displayName, string role, Guid[] branchIds)
+        async Task AddUser(string email, string displayName, string role, Guid[] branchIds, string? username = null, string? seedPassword = null)
         {
             var user = await users.FindByEmailAsync(email);
             if (user is null)
             {
-                user = new ApplicationUser { UserName = email, Email = email, DisplayName = displayName, EmailConfirmed = true };
-                Ensure(await users.CreateAsync(user, password));
+                user = new ApplicationUser { UserName = username ?? email, Email = email, DisplayName = displayName, EmailConfirmed = true };
+                if (seedPassword is null) Ensure(await users.CreateAsync(user, password));
+                else
+                {
+                    // Explicit user-requested local demo credential. Keep the normal
+                    // account/password-change policy; never reset an existing account.
+                    user.PasswordHash = users.PasswordHasher.HashPassword(user, seedPassword);
+                    Ensure(await users.CreateAsync(user));
+                }
             }
             if (!await users.IsInRoleAsync(user, role)) Ensure(await users.AddToRoleAsync(user, role));
             foreach (var branchId in branchIds)

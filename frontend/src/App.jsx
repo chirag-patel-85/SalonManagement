@@ -118,7 +118,7 @@ function Login({ onLogin }) {
       <span className="section-kicker">WELCOME BACK</span><h2>A fresh start,<br />every day.</h2><p className="muted form-intro">Sign in to bring your day together.</p>
       <form onSubmit={submit} aria-label="Sign in">
         <Alert message={error} />
-        <label htmlFor="email">Email address</label><input id="email" type="email" autoComplete="username" placeholder="you@your-salon.com" value={email} onChange={e => setEmail(e.target.value)} required maxLength={256} disabled={busy} />
+        <label htmlFor="email">Email or username</label><input id="email" type="text" autoComplete="username" placeholder="Email or username" value={email} onChange={e => setEmail(e.target.value)} required maxLength={256} disabled={busy} />
         <div className="password-label"><label htmlFor="password">Password</label><span>Case sensitive</span></div>
         <div className="password-input"><input id="password" type={visible ? 'text' : 'password'} autoComplete="current-password" placeholder="Enter your password" value={password} onChange={e => setPassword(e.target.value)} required maxLength={128} disabled={busy} /><button type="button" className="icon-button" aria-label={visible ? 'Hide password' : 'Show password'} onClick={() => setVisible(!visible)}>{visible ? <EyeOff size={18} /> : <Eye size={18} />}</button></div>
         <button className="button primary login-submit" disabled={busy}>{busy ? <><LoaderCircle className="spin" size={18} /> Signing in…</> : <>Sign in <ArrowRight size={18} /></>}</button>

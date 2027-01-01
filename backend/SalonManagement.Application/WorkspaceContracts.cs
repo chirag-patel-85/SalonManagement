@@ -3,7 +3,7 @@ using System.ComponentModel.DataAnnotations;
 namespace SalonManagement.Application;
 
 public sealed record LoginRequest(
-    [property: Required, EmailAddress, MaxLength(256)] string Email,
+    [property: Required, MaxLength(256)] string Email,
     [property: Required, MaxLength(128)] string Password);
 public sealed record SelectBranchRequest(Guid BranchId);
 public sealed record BranchDto(Guid Id, string Code, string Name, string Address, string TimeZoneId, string CurrencyCode);
