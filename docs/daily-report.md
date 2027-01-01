@@ -52,3 +52,5 @@ Owner role, selected branch and assigned-branch authorization apply to every end
 See [verification](verification.md) for automated and local API evidence. Real source report reconciliation requires the original transaction data; no report or source financial workbook was supplied for this increment.
 
 [Day summary](day-summary.md) is now a second Reports tab using these financial totals, plus completed-appointment client counts and current expense totals. Applied date/currency scope carries between the tabs.
+
+[Billing report](billing-report.md) is an invoice register with service/provider filters and current balances; its selected issue-date cohort differs from this event-day financial report. Shared report currency choices also include draft invoices, allowing zero-flow currencies to stay selectable between tabs.

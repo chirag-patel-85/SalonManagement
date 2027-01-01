@@ -25,5 +25,12 @@
 .day-summary-table tbody small { display: block; margin-top: 8px; color: var(--muted); font-size: 13px; font-weight: 400; line-height: 1.6; }
 .day-summary-table td { font-variant-numeric: tabular-nums; white-space: normal; min-width: 180px; }
 .summary-tax { display: grid; gap: 8px; }
+.bill-report-filters { grid-template-columns: repeat(3,minmax(0,1fr)); }
+.bill-report-table { min-width: 1750px; }
+.bill-report-table td { max-width: 320px; white-space: normal; overflow-wrap: anywhere; }
+.bill-report-table th[scope="row"] { min-width: 150px; }
+.bill-report-line,.bill-report-payment { margin: 8px 0; }
+.bill-report-line small,.bill-report-payment small { display: block; margin-top: 6px; }
+.bill-report-table tfoot { font-weight: 700; background: var(--surface, #f7f5f0); }
 @media(max-width:1050px) { .report-filters, .report-stats { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 @media(max-width:600px) { .report-filters { grid-template-columns: minmax(0,1fr); padding: 18px; } .report-stats { margin: 18px; gap: 12px; } .report-stats article { padding: 14px; } .report-stats article strong { font-size: 19px; } .report-scope,.report-opening,.report-balance-note,.report-notes { margin: 18px; } }

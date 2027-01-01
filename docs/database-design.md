@@ -172,3 +172,7 @@ Daily report derives event-day flows and as-of closing balances from Invoices/In
 ## Day summary read model
 
 Day summary reuses the Daily report financial reader and combines branch-wide completed Appointment start dates with active Expenses by SpentOn/currency in one shared serializable read transaction. Distinct clients across the range and first known completed visits define the client rows. It adds no schema or ledger writes. See [Day summary](day-summary.md).
+
+## Billing report read model
+
+Billing report reads saved Invoices/InvoiceLines and PaymentAllocations/PaymentReceipts in a serializable transaction. It filters whole invoices by issue date and same-line service/recorded-provider matches, then reports current valid allocations and issued-only totals. Provider labels are snapshots, not reconstructed employee IDs; issuing-user identity is unavailable. No new schema or ledger writes are added. See [Billing report](billing-report.md).

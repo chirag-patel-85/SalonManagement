@@ -21,14 +21,18 @@ internal static class ReportEndpoints
         var r=app.MapGroup("/api/reports").RequireAuthorization(p=>p.RequireRole(Roles.Owner)).AddEndpointFilter(Filter);
         r.MapGet("/daily", Summary);r.MapGet("/daily/details", Details);r.MapGet("/daily/export", Export);
         DaySummaryEndpoints.Map(r);
+        BillingReportEndpoints.Map(r);
     }
-    static (DateOnly From,DateOnly To) Range(DailyReportQuery q,HttpContext c) { var today=StockEndpoints.Today(Branch(c));var from=q.From??q.To??today;var to=q.To??q.From??today;Check(from>=new DateOnly(1900,1,1) && from<=to && to<=today,"Choose ordered dates between 1900 and today in the branch timezone.");Check(to.DayNumber-from.DayNumber<366,"Choose at most 366 inclusive days.");return(from,to); }
+    internal static (DateOnly From,DateOnly To) Range(DailyReportQuery q,HttpContext c) { var today=StockEndpoints.Today(Branch(c));var from=q.From??q.To??today;var to=q.To??q.From??today;Check(from>=new DateOnly(1900,1,1) && from<=to && to<=today,"Choose ordered dates between 1900 and today in the branch timezone.");Check(to.DayNumber-from.DayNumber<366,"Choose at most 366 inclusive days.");return(from,to); }
+    internal static async Task<List<string>> CurrencyCodes(SalonDbContext db,SalonManagement.Domain.Branch b,DateTime asOf) {
+        var expenses=await db.Expenses.Where(x=>x.BranchId==b.Id && x.IsActive && x.CreatedAtUtc<=asOf).Select(x=>x.CurrencyCode).Distinct().ToListAsync();
+        return (await db.Invoices.Where(x=>x.BranchId==b.Id).Select(x=>x.CurrencyCode).Distinct().ToListAsync()).Concat(await db.PaymentReceipts.Where(x=>x.BranchId==b.Id).Select(x=>x.CurrencyCode).Distinct().ToListAsync()).Concat(expenses).Append(b.CurrencyCode).Distinct().Order().ToList();
+    }
     internal static async Task<(DailyReportResult Report,List<string> Currencies)> Read(DailyReportQuery q,HttpContext c,SalonDbContext db,bool ownSnapshot=true) {
         var(from,to)=Range(q,c);var b=Branch(c);var currency=Clean(q.Currency).ToUpperInvariant();if(currency.Length==0)currency=b.CurrencyCode;Check(currency.Length==3 && currency.All(char.IsAsciiLetterUpper),"Use a three-letter currency code.");
         Check(ownSnapshot || db.Database.CurrentTransaction!=null,"A shared report snapshot is required.");
         await using var snapshot=ownSnapshot?await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable):null;var asOf=DateTime.UtcNow;
-        var expenseCurrencies=await db.Expenses.Where(x=>x.BranchId==b.Id && x.IsActive && x.CreatedAtUtc<=asOf).Select(x=>x.CurrencyCode).Distinct().ToListAsync();
-        var currencies=(await db.Invoices.Where(x=>x.BranchId==b.Id && x.IssuedAtUtc!=null).Select(x=>x.CurrencyCode).Distinct().ToListAsync()).Concat(await db.PaymentReceipts.Where(x=>x.BranchId==b.Id).Select(x=>x.CurrencyCode).Distinct().ToListAsync()).Concat(expenseCurrencies).Append(b.CurrencyCode).Distinct().Order().ToList();Check(currencies.Contains(currency),"Choose a currency recorded in this branch.");
+        var currencies=await CurrencyCodes(db,b,asOf);Check(currencies.Contains(currency),"Choose a currency recorded in this branch.");
         var invoiceQuery=db.Invoices.AsNoTracking().Where(x=>x.BranchId==b.Id && x.CurrencyCode==currency && x.IssuedAtUtc!=null && x.IssuedAtUtc<=asOf);
         var receiptQuery=db.PaymentReceipts.AsNoTracking().Where(x=>x.BranchId==b.Id && x.CurrencyCode==currency && x.CreatedAtUtc<=asOf);
         var allocationQuery=db.PaymentAllocations.AsNoTracking().Where(x=>x.BranchId==b.Id && x.Invoice.CurrencyCode==currency && x.PaymentReceipt.CurrencyCode==currency && x.CreatedAtUtc<=asOf);
