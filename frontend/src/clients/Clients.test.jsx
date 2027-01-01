@@ -10,7 +10,7 @@ const person = { id: 'client', version: 'v1', isActive: true, name: 'Synthetic C
 const employee = { id: 'staff', name: 'Stylist', kind: 'Provider' }; const service = { id: 'service', name: 'Haircut' };
 let requests, rows, failSave, previews;
 beforeEach(() => {
-  resetCsrf(); requests = []; rows = [person]; failSave = false; previews = [{ row: 2, name: 'Imported client', phone: '9000000002', gender: 'Female', sourceId: '200', inviteCode: 'INV-200', points: 0, firstVisit: null, lastVisit: null, lastBillAmount: null, status: 'Ready', errors: [], warnings: [] }, { row: 3, name: 'Invalid client', phone: '1', points: 0, status: 'Invalid', errors: ['Invalid contact'], warnings: [] }];
+  resetCsrf(); window.history.replaceState(null, '', '#/workspace/clients'); requests = []; rows = [person]; failSave = false; previews = [{ row: 2, name: 'Imported client', phone: '9000000002', gender: 'Female', sourceId: '200', inviteCode: 'INV-200', points: 0, firstVisit: null, lastVisit: null, lastBillAmount: null, status: 'Ready', errors: [], warnings: [] }, { row: 3, name: 'Invalid client', phone: '1', points: 0, status: 'Invalid', errors: ['Invalid contact'], warnings: [] }];
   URL.createObjectURL = vi.fn(() => 'blob:client-export'); URL.revokeObjectURL = vi.fn(); vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
   vi.stubGlobal('fetch', vi.fn(async (path, options = {}) => {
     requests.push({ path, options }); const url = new URL(path, 'http://localhost'); const body = options.body ? JSON.parse(options.body) : null; const json = (data, status = 200) => Response.json(data, { status });
@@ -27,6 +27,7 @@ beforeEach(() => {
     if (url.pathname.endsWith('/delete')) { rows = rows.map(x => ({ ...x, isActive: false, version: 'v2' })); return json(rows[0]); }
     if (url.pathname.endsWith('/restore')) { rows = rows.map(x => ({ ...x, isActive: true, version: 'v3' })); return json(rows[0]); }
     if (['POST', 'PUT'].includes(options.method) && url.pathname.startsWith('/api/operations/clients')) { if (failSave) return json({ title: 'Client changed. Reload before saving.' }, 409); const saved = { ...person, ...body, id: options.method === 'POST' ? 'new' : 'client', version: 'v2' }; rows = [saved]; return json(saved); }
+    if (url.pathname === '/api/operations/clients/client') return json(rows[0]);
     if (url.pathname === '/api/operations/clients') { const active = url.searchParams.get('active'); const items = rows.filter(x => !active || x.isActive === (active === 'true')); return json({ items, total: items.length }); }
     throw Error(`Unexpected ${path}`);
   }));
@@ -64,3 +65,5 @@ it('prepares a WhatsApp draft only after an international number is supplied', a
 it('keeps operational client editing while hiding owner migration/archive controls', async () => {
   render(<Clients session={{ ...session, user: { roles: ['Receptionist'] } }} />); await screen.findByRole('button', { name: 'View profile for Synthetic Client' }); expect(screen.getByRole('button', { name: 'Add new client' })).toBeInTheDocument(); expect(screen.queryByRole('button', { name: 'Upload' })).not.toBeInTheDocument(); expect(screen.queryByRole('button', { name: 'Export' })).not.toBeInTheDocument(); expect(screen.queryByRole('button', { name: 'Delete Synthetic Client' })).not.toBeInTheDocument();
 });
+
+it('opens an exact linked profile and clears the shortcut on close',async()=>{window.history.replaceState(null,'','#/workspace/clients?profile=client');const a=userEvent.setup();render(<Clients session={session}/>);const dialog=await screen.findByRole('dialog',{name:'Linked client profile'});expect(await within(dialog).findByText('Client ID 100 · Current record')).toBeInTheDocument();await a.click(within(dialog).getByRole('button',{name:'Close dialog'}));expect(window.location.hash).toBe('#/workspace/clients');expect(screen.queryByRole('dialog')).not.toBeInTheDocument();});

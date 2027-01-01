@@ -116,3 +116,5 @@ Add & Manage → Packages supports service bundles, quantities, unit prices, dur
 ### Administration menus
 
 Coupon, Membership, Service Reminder, Employee Salary, Service Provider, Branches and Software settings are implemented under Add & Manage. This includes catalogues, manual salary history/exports, protected provider files and commission rules, limited provider accounts, branch contacts/hours/logos, reminder preferences, point-conversion settings and booking-aware holidays. See [add-and-manage.md](docs/add-and-manage.md) for API/field coverage and explicit billing/messaging boundaries.
+
+Reports now includes [Service provider report](docs/service-provider-report.md): completed appointment services, saved price/provider snapshots, exact client/enquiry links, date/provider/type filters, search/sort/pagination and XLSX/CSV/JSON exports. Commission remains unavailable until an earned ledger exists.

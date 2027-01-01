@@ -176,3 +176,7 @@ Day summary reuses the Daily report financial reader and combines branch-wide co
 ## Billing report read model
 
 Billing report reads saved Invoices/InvoiceLines and PaymentAllocations/PaymentReceipts in a serializable transaction. It filters whole invoices by issue date and same-line service/recorded-provider matches, then reports current valid allocations and issued-only totals. Provider labels are snapshots, not reconstructed employee IDs; issuing-user identity is unavailable. No new schema or ledger writes are added. See [Billing report](billing-report.md).
+
+## Service provider report read model
+
+Reads Completed AppointmentItems and their saved ProviderId/ServiceId snapshots, Appointment.ClientId and explicit Enquiry.ClientId relationships in a serializable snapshot. Item-local start dates define rows; prices retain decimal(19,4). Employee/client contact metadata is current. No earned commission/currency history is invented and no schema is added. See [service-provider-report.md](service-provider-report.md).

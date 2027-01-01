@@ -32,5 +32,10 @@
 .bill-report-line,.bill-report-payment { margin: 8px 0; }
 .bill-report-line small,.bill-report-payment small { display: block; margin-top: 6px; }
 .bill-report-table tfoot { font-weight: 700; background: var(--surface, #f7f5f0); }
+.provider-report-table { min-width: 1250px; }
+.provider-report-table td { max-width: 340px; white-space: normal; overflow-wrap: anywhere; }
+.provider-report-table small { display: block; margin-top: 6px; }
+.provider-report-table tfoot { font-weight: 700; background: var(--surface, #f7f5f0); }
+.provider-enquiry-link { margin: 8px 0; }
 @media(max-width:1050px) { .report-filters, .report-stats { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 @media(max-width:600px) { .report-filters { grid-template-columns: minmax(0,1fr); padding: 18px; } .report-stats { margin: 18px; gap: 12px; } .report-stats article { padding: 14px; } .report-stats article strong { font-size: 19px; } .report-scope,.report-opening,.report-balance-note,.report-notes { margin: 18px; } }

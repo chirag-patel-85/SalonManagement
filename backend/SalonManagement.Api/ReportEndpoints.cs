@@ -22,6 +22,7 @@ internal static class ReportEndpoints
         r.MapGet("/daily", Summary);r.MapGet("/daily/details", Details);r.MapGet("/daily/export", Export);
         DaySummaryEndpoints.Map(r);
         BillingReportEndpoints.Map(r);
+        ServiceProviderReportEndpoints.Map(r);
     }
     internal static (DateOnly From,DateOnly To) Range(DailyReportQuery q,HttpContext c) { var today=StockEndpoints.Today(Branch(c));var from=q.From??q.To??today;var to=q.To??q.From??today;Check(from>=new DateOnly(1900,1,1) && from<=to && to<=today,"Choose ordered dates between 1900 and today in the branch timezone.");Check(to.DayNumber-from.DayNumber<366,"Choose at most 366 inclusive days.");return(from,to); }
     internal static async Task<List<string>> CurrencyCodes(SalonDbContext db,SalonManagement.Domain.Branch b,DateTime asOf) {
