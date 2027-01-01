@@ -140,15 +140,15 @@ function DocumentDetail({ kind, id, session, onClose, onEdit, onPay, onApply, on
 
 export default function Billing({ session }) {
   const parameters = new URLSearchParams(window.location.hash.split('?')[1] || '');
-  const [clientId, setClientId] = useState(parameters.get('client') || ''); const [tab, setTab] = useState('invoices');
+  const [clientId, setClientId] = useState(parameters.get('client') || ''); const [tab, setTab] = useState(parameters.has('payment') ? 'payments' : 'invoices');
   const [search, setSearch] = useState(''); const q = useDebounced(search); const [status, setStatus] = useState(''); const [page, setPage] = useState(1);
-  const [refresh, setRefresh] = useState(0); const [dialog, setDialog] = useState(parameters.get('appointment') ? { type: 'edit', appointmentId: parameters.get('appointment') } : parameters.get('invoice') ? { type: 'detail', kind: 'invoices', id: parameters.get('invoice') } : null);
+  const [refresh, setRefresh] = useState(0); const [dialog, setDialog] = useState(parameters.get('appointment') ? { type: 'edit', appointmentId: parameters.get('appointment') } : parameters.get('invoice') ? { type: 'detail', kind: 'invoices', id: parameters.get('invoice') } : parameters.get('payment') ? { type: 'detail', kind: 'payments', id: parameters.get('payment') } : null);
   const [notice, setNotice] = useState(''); const branch = session.selectedBranch;
   const params = new URLSearchParams({ page, pageSize: 25, q }); if (clientId) params.set('clientId', clientId); if (tab === 'invoices' && status) params.set('status', status); if (tab === 'advances') params.set('availableOnly', true);
   const remote = useRemote(`${root}/${tab === 'advances' ? 'payments' : tab}?${params}`, refresh);
   const summary = useRemote(`${root}/summary${clientId ? `?clientId=${clientId}` : ''}`, refresh);
   const client = useRemote(clientId ? `/operations/clients/${clientId}` : '/operations/clients?active=true&pageSize=1');
-  function close() { setDialog(null); if (parameters.has('appointment') || parameters.has('invoice')) { parameters.delete('appointment'); parameters.delete('invoice'); window.history.replaceState(null, '', `#/workspace/billing${parameters.size ? `?${parameters}` : ''}`); } }
+  function close() { setDialog(null); if (parameters.has('appointment') || parameters.has('invoice') || parameters.has('payment')) { parameters.delete('appointment'); parameters.delete('invoice'); parameters.delete('payment'); window.history.replaceState(null, '', `#/workspace/billing${parameters.size ? `?${parameters}` : ''}`); } }
   function saved(item, kind) { close(); setRefresh(x => x + 1); setNotice('Billing record saved.'); if (item?.id) setDialog({ type: 'detail', kind, id: item.id }); }
   function changeTab(value) { setTab(value); setPage(1); setStatus(''); }
   const invoiceList = tab === 'invoices' || tab === 'dues'; const rows = remote.data?.items || [];

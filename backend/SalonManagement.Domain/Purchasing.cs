@@ -6,6 +6,12 @@ public sealed class ProductVendor : BranchRecord
     public string Phone { get; set; } = "";
     public string NormalizedPhone { get; set; } = "";
     public string GstNumber { get; set; } = "";
+    public string Email { get; set; } = "";
+    public string Address { get; set; } = "";
+    public string CompanyDetails { get; set; } = "";
+    public string SourceSystem { get; set; } = "salon-workspace";
+    public string? SourceRecordId { get; set; }
+    public string SourceMetadataJson { get; set; } = "{}";
 }
 public sealed class StockPurchase : BranchRecord
 {
@@ -54,4 +60,15 @@ public sealed class StockPurchaseLine
     public long TotalMinor { get; set; }
     public DateOnly? ExpiresOn { get; set; }
     public string LotNumber { get; set; } = "";
+}
+
+public sealed class VendorImportBatch : BranchRecord
+{
+    public string FileName { get; set; } = "";
+    public string UserId { get; set; } = "";
+    public string RowsJson { get; set; } = "[]";
+    public DateTime? CommittedAtUtc { get; set; }
+    public string SelectionJson { get; set; } = "";
+    public Guid? RequestId { get; set; }
+    public int SavedCount { get; set; }
 }

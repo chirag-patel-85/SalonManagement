@@ -1,0 +1,24 @@
+.report-filters { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)) auto; gap: 20px; padding: 24px; align-items: end; }
+.report-filter-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.report-reference-toggle { margin: 0; }
+.report-scope, .report-opening, .report-balance-note { margin: 18px 24px; line-height: 1.7; }
+.report-scope small { display: block; color: var(--muted); }
+.report-stats { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 16px; margin: 24px; }
+.report-stats article { padding: 20px; border: 1px solid var(--border); border-radius: 12px; min-width: 0; }
+.report-stats article span { display: block; color: var(--muted); font-size: 13px; margin-bottom: 12px; }
+.report-stats article strong { font-size: 22px; overflow-wrap: anywhere; }
+.report-scroll { max-height: 640px; }
+.daily-report-table { min-width: 2900px; }
+.daily-report-table thead th { position: sticky; top: 0; z-index: 1; background: var(--surface, #f7f5f0); min-width: 120px; max-width: 145px; white-space: normal; }
+.daily-report-table tbody th { min-width: 145px; }
+.daily-report-table td { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.daily-report-table tfoot { background: var(--surface, #f7f5f0); font-weight: 700; }
+.daily-report-table td:first-child { text-align: left; }
+.report-unavailable { color: var(--muted); font-size: 12px; font-weight: 400; }
+.report-notes { margin: 24px; line-height: 1.7; }
+.report-notes summary { cursor: pointer; font-weight: 600; }
+.report-detail-table { min-width: 900px; }
+.report-detail-table td { max-width: 280px; white-space: normal; overflow-wrap: anywhere; }
+.report-detail-table td:last-child { display: flex; flex-wrap: wrap; gap: 14px; }
+@media(max-width:1050px) { .report-filters, .report-stats { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media(max-width:600px) { .report-filters { grid-template-columns: minmax(0,1fr); padding: 18px; } .report-stats { margin: 18px; gap: 12px; } .report-stats article { padding: 14px; } .report-stats article strong { font-size: 19px; } .report-scope,.report-opening,.report-balance-note,.report-notes { margin: 18px; } }

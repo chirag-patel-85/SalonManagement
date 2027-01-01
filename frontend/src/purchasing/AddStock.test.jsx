@@ -6,7 +6,7 @@ import { resetCsrf } from '../api.js';
 const session = { selectedBranch: { id: 'branch', name: 'Central', currencyCode: 'INR', timeZoneId: 'Asia/Kolkata' }, user: { roles: ['Owner'] } };
 const product = { id: 'product', version: 'pv1', name: 'Synthetic product', volume: 100, unit: 'ML', mrp: 150, salePrice: 100, isActive: true };
 const vendor = { id: 'vendor', version: 'vv1', name: 'Synthetic vendor', phone: '9000000123', gstNumber: 'TEST-GST' };
-const doc = { id: 'purchase', invoiceNumber: 'SYN-001', vendorName: 'Synthetic vendor', vendorPhone: '9000000123', vendorGstNumber: 'TEST-GST', purchasedOn: '2026-12-31', currencyCode: 'INR', subtotal: 160, discountKind: 'Percent', discountValue: 10, discount: 16, taxPercent: 18, tax: 25.92, shipping: 20, total: 189.92, amountPaid: 50, due: 139.92, credit: 0, paymentMethod: 'Cash', notes: 'Keep this purchase note', lines: [{ id: 'line', productId: 'product', productName: 'Synthetic product', volume: 100, unit: 'ML', mrp: 150, unitPrice: 80, salePrice: 100, quantity: 2, total: 160 }] };
+const doc = { id: 'purchase', vendorId: 'vendor', invoiceNumber: 'SYN-001', vendorName: 'Synthetic vendor', vendorPhone: '9000000123', vendorGstNumber: 'TEST-GST', purchasedOn: '2026-12-31', currencyCode: 'INR', subtotal: 160, discountKind: 'Percent', discountValue: 10, discount: 16, taxPercent: 18, tax: 25.92, shipping: 20, total: 189.92, amountPaid: 50, due: 139.92, credit: 0, paymentMethod: 'Cash', notes: 'Keep this purchase note', lines: [{ id: 'line', productId: 'product', productName: 'Synthetic product', volume: 100, unit: 'ML', mrp: 150, unitPrice: 80, salePrice: 100, quantity: 2, total: 160 }] };
 let requests, quoteError, postError, records;
 beforeEach(() => {
   requests = []; quoteError = ''; postError = ''; records = []; resetCsrf(); window.history.replaceState(null, '', '#/workspace/add-stock');
@@ -48,8 +48,15 @@ it('adds and removes product rows and requires explicit catalogue price updates'
   const actor = userEvent.setup(); render(<AddStock session={session} />); await enterNew(actor); await actor.click(screen.getByRole('button', { name: 'Add product row' })); await selectProduct(actor, 2); await actor.click(screen.getByRole('button', { name: 'Remove product 1' })); expect(screen.getAllByRole('combobox', { name: /Product \d/ })).toHaveLength(1); await actor.click(screen.getByRole('checkbox', { name: 'Update catalogue MRP and future billing sale prices from this purchase' })); await actor.click(screen.getByRole('button', { name: 'Review purchase' })); await screen.findByRole('dialog'); expect(JSON.parse(requests.find(r => r.path === '/api/purchases/quote').options.body).updateProductPrices).toBe(true);
 });
 it('opens purchase history deep links and prints persisted receipts', async () => {
-  window.history.replaceState(null, '', '#/workspace/add-stock?purchase=purchase'); const actor = userEvent.setup(); render(<AddStock session={session} />); const receipt = await screen.findByRole('dialog', { name: 'Purchase receipt' }); expect(await within(receipt).findByText('SYN-001')).toBeInTheDocument(); await actor.click(within(receipt).getByRole('button', { name: 'Print / save PDF' })); expect(window.print).toHaveBeenCalled(); await actor.click(within(receipt).getByRole('button', { name: 'Close receipt' })); expect(window.location.hash).toBe('#/workspace/add-stock');
+  window.history.replaceState(null, '', '#/workspace/add-stock?purchase=purchase'); const actor = userEvent.setup(); render(<AddStock session={session} />); const receipt = await screen.findByRole('dialog', { name: 'Purchase receipt' }); expect(await within(receipt).findByText('SYN-001')).toBeInTheDocument(); expect(within(receipt).getByRole('link', { name: 'View vendor profile' })).toHaveAttribute('href', '#/workspace/vendors?vendor=vendor'); await actor.click(within(receipt).getByRole('button', { name: 'Print / save PDF' })); expect(window.print).toHaveBeenCalled(); await actor.click(within(receipt).getByRole('button', { name: 'Close receipt' })); expect(window.location.hash).toBe('#/workspace/add-stock');
 });
 it('restricts stock purchase entry to the owner', async () => {
   render(<AddStock session={{ ...session, user: { roles: ['Receptionist'] } }} />); expect(screen.getByText('Only the branch owner can record vendor purchases.')).toBeInTheDocument(); expect(screen.queryByRole('button', { name: 'Review purchase' })).not.toBeInTheDocument(); expect(requests.some(r => r.path.startsWith('/api/purchases'))).toBe(false);
+});
+
+it('prefills a vendor selected from its profile', async () => {
+  window.history.replaceState(null, '', '#/workspace/add-stock?vendor=vendor'); render(<AddStock session={session} />);
+  await waitFor(() => expect(screen.getByLabelText('Contact number *')).toHaveValue('9000000123'));
+  expect(screen.getByRole('combobox', { name: 'Product vendor *', exact: true })).toHaveValue('Synthetic vendor · 9000000123');
+  expect(screen.getByLabelText('GST number')).toHaveValue('TEST-GST');
 });

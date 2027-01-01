@@ -9,7 +9,7 @@ namespace SalonManagement.Api;
 // Application workbook I/O only: values are read without executing formulas or external links.
 internal static class SpreadsheetTables
 {
-    public static List<string[]> Read(byte[] bytes, string sheetName, bool datesAsIso = false)
+    public static List<string[]> Read(byte[] bytes, string sheetName, bool datesAsIso = false, bool preserveTime = false)
     {
         Check(bytes.Length <= 5_000_000, "Workbooks must be at most 5 MB.");
         using (var archive = new ZipArchive(new MemoryStream(bytes), ZipArchiveMode.Read))
@@ -61,7 +61,7 @@ internal static class SpreadsheetTables
                     if (isDate && double.TryParse(value, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var serial))
                     {
                         Check(date1904 || serial != 60, "Excel's fictitious 1900-02-29 date cannot be imported.");
-                        value = (date1904 ? new DateTime(1904, 1, 1).AddDays(serial) : DateTime.FromOADate(serial < 60 ? serial + 1 : serial)).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+                        value = (date1904 ? new DateTime(1904, 1, 1).AddDays(serial) : DateTime.FromOADate(serial < 60 ? serial + 1 : serial)).AddMilliseconds(preserveTime ? 500 : 0).ToString(preserveTime ? "yyyy-MM-ddTHH:mm:ss" : "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
                     }
                 }
                 cells[position++] = value;
@@ -72,7 +72,7 @@ internal static class SpreadsheetTables
         return rows;
     }
 
-    public static byte[] Write(string[] headers, IEnumerable<string[]> rows, string sheetName = "Services")
+    public static byte[] Write(string[] headers, IEnumerable<string[]> rows, string sheetName = "Services", IReadOnlySet<string>? numericHeaders = null)
     {
         using var stream = new MemoryStream();
         using (var document = SpreadsheetDocument.Create(stream, SpreadsheetDocumentType.Workbook))
@@ -87,7 +87,7 @@ internal static class SpreadsheetTables
                 for (var column = 0; column < values.Length; column++)
                 {
                     var value = values[column];
-                    var numeric = !ReferenceEquals(values, headers) && value.Length > 0 && headers[column] is "Price" or "Membership price" or "Reward point" or "Amount" or "Monthly salary" or "Service commission" or "Product commission" or "Last bill amount" or "Imported last bill amount" or "Points";
+                    var numeric = !ReferenceEquals(values, headers) && value.Length > 0 && (numericHeaders?.Contains(headers[column]) == true || headers[column] is "Price" or "Membership price" or "Reward point" or "Amount" or "Monthly salary" or "Service commission" or "Product commission" or "Last bill amount" or "Imported last bill amount" or "Points");
                     row.Append(numeric ? new Cell { DataType = CellValues.Number, CellValue = new CellValue(value) }
                         : new Cell { DataType = CellValues.InlineString, InlineString = new InlineString(new Text(value) { Space = SpaceProcessingModeValues.Preserve }) });
                 }

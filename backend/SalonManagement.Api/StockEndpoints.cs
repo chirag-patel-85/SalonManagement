@@ -61,7 +61,7 @@ internal static class StockEndpoints
         var (number, size) = Paging(page, pageSize); var total = await query.CountAsync();
         var items = await query.OrderByDescending(x => x.CreatedAtUtc).ThenBy(x => x.Id).Skip((number - 1) * size).Take(size).ToListAsync();
         return Results.Ok(new { product = ProductView(p), quantity = lots.Where(x => lotId == null || x.Id == lotId).Sum(x => x.RemainingQuantity), total, page = number, pageSize = size,
-            items = items.Select(x => new { x.Id, x.CreatedAtUtc, x.Kind, x.Reference, x.Party, x.InvoiceId, x.PurchaseId, purchasedOn = x.Purchase == null ? (DateOnly?)null : x.Purchase.PurchasedOn, x.LotId, x.Lot.LotNumber, x.Lot.ExpiresOn, credit = Math.Max(0, x.DeltaQuantity), debit = Math.Max(0, -x.DeltaQuantity) }) });
+            items = items.Select(x => new { x.Id, x.CreatedAtUtc, x.Kind, x.Reference, x.Party, x.InvoiceId, x.PurchaseId, x.ConsumptionId, purchasedOn = x.Purchase == null ? (DateOnly?)null : x.Purchase.PurchasedOn, x.LotId, x.Lot.LotNumber, x.Lot.ExpiresOn, credit = Math.Max(0, x.DeltaQuantity), debit = Math.Max(0, -x.DeltaQuantity) }) });
     }
     static string N(decimal value) => value.ToString("0.############", CultureInfo.InvariantCulture);
     static async Task<IResult> Export([AsParameters] StockQuery query, string? format, string? scope, HttpContext c, SalonDbContext db) {

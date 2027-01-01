@@ -16,3 +16,12 @@ public sealed record PurchaseInput(Guid RequestId,
     [property: Range(typeof(decimal), "0", "1000000000")] decimal Shipping = 0,
     [property: Range(typeof(decimal), "0", "1000000000")] decimal AmountPaid = 0, string PaymentMethod = "Cash",
     [property: MaxLength(120)] string PaymentReference = "", [property: MaxLength(2000)] string Notes = "", bool UpdateProductPrices = false);
+
+public sealed record VendorInput([property: Required, MaxLength(200)] string Name,
+    [property: Required, MaxLength(30)] string Phone,
+    [property: MaxLength(254)] string Email = "", [property: MaxLength(1000)] string Address = "",
+    [property: MaxLength(30)] string GstNumber = "", [property: MaxLength(4000)] string CompanyDetails = "", bool IsActive = true, Guid? Version = null);
+public sealed record VendorFileInput([property: Required, MaxLength(150)] string FileName,
+    [property: Required, MaxLength(7000000)] string Content,
+    [property: Required, MaxLength(80)] string SourceSystem = "legacy-vendors", string? SheetName = null,
+    bool UpdateMatched = false, bool AllowBranchRemap = false);

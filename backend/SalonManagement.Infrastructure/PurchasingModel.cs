@@ -7,6 +7,13 @@ internal static class PurchasingModel
         builder.Entity<ProductVendor>(b => {
             b.ToTable("ProductVendors"); b.Property(x => x.Name).HasMaxLength(200); b.Property(x => x.Phone).HasMaxLength(30); b.Property(x => x.NormalizedPhone).HasMaxLength(15); b.Property(x => x.GstNumber).HasMaxLength(30);
             b.HasIndex(x => new { x.BranchId, x.NormalizedPhone }).IsUnique();
+            b.Property(x => x.Email).HasMaxLength(254); b.Property(x => x.Address).HasMaxLength(1000); b.Property(x => x.CompanyDetails).HasMaxLength(4000);
+            b.Property(x => x.SourceSystem).HasMaxLength(80).HasDefaultValue("salon-workspace"); b.Property(x => x.SourceRecordId).HasMaxLength(200); b.Property(x => x.SourceMetadataJson).HasDefaultValue("{}");
+            b.HasIndex(x => new { x.BranchId, x.SourceSystem, x.SourceRecordId }).IsUnique().HasFilter("[SourceRecordId] IS NOT NULL");
+        });
+        builder.Entity<VendorImportBatch>(b => {
+            b.ToTable("VendorImportBatches"); b.Property(x => x.FileName).HasMaxLength(150); b.Property(x => x.UserId).HasMaxLength(450);
+            b.HasIndex(x => new { x.BranchId, x.RequestId }).IsUnique().HasFilter("[RequestId] IS NOT NULL");
         });
         builder.Entity<StockPurchase>(b => {
             b.ToTable("StockPurchases"); b.Property(x => x.VendorName).HasMaxLength(200); b.Property(x => x.VendorPhone).HasMaxLength(30); b.Property(x => x.VendorGstNumber).HasMaxLength(30);

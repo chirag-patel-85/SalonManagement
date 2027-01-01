@@ -141,3 +141,5 @@ it('opens an exact invoice deep link from stock history', async () => {
   await actor.click(screen.getByRole('button', { name: 'Close dialog' }));
   expect(window.location.hash).toBe('#/workspace/billing');
 });
+
+it('opens a report receipt deep link on Payments and clears it when closed', async () => { const actor=userEvent.setup(); window.history.replaceState(null,'','#/workspace/billing?payment=receipt'); payments=[{id:'receipt',version:'r1',number:'CEN-RCT-000001',clientId:'client',clientName:'Maya Shah',clientPhone:'7000000001',branchName:'Central Studio',currencyCode:'INR',timeZoneId:'Asia/Kolkata',amount:200,available:200,method:'Cash',status:'Received',createdAtUtc:'2026-12-30T10:00:00Z',allocations:[]}]; render(<Billing session={session}/>); const dialog=await screen.findByRole('dialog',{name:'CEN-RCT-000001'}); expect(within(dialog).getByText('PAYMENT RECEIPT')).toBeInTheDocument(); expect(screen.getByRole('button',{name:'Payments',exact:true})).toHaveAttribute('aria-pressed','true'); await actor.click(within(dialog).getByRole('button',{name:'Close dialog'})); expect(window.location.hash).toBe('#/workspace/billing'); });

@@ -18,11 +18,19 @@ StockProducts holds product/pack/unit/sale price plus nullable MRP, unique optio
 
 ProductVendors, StockPurchases and StockPurchaseLines now persist supplier receipt snapshots and charges/paid amounts. StockLots.PurchaseLineId/SalePriceMinor and StockMovements.PurchaseId link physical receipts to stock. Branch-safe foreign keys, vendor invoice/request uniqueness, optimistic product/vendor checks and the shared branch write lock protect receipt posting. See [Purchasing](purchasing.md).
 
+## Current vendor directory schema
+
+ProductVendors adds Email, Address, CompanyDetails, SourceSystem/SourceRecordId/SourceMetadataJson and a unique branch/source identity index. Existing normalized-contact uniqueness and StockPurchase vendor IDs remain intact. VendorImportBatches stores branch/actor, versioned review rows, selected-row/request replay identity and saved count. VendorDirectory migrations are additive in both providers. Profile totals are computed from saved receipt snapshots; no supplier-payment ledger is created. See [Vendors](vendors.md).
+
+## Current consumption schema
+
+ProductConsumptions links branch products and optional service providers with entered Packs/Content quantities and decimal(28,12) pack deductions, snapshot names/units, timestamp, assigned-by/recording-user and source identity. ConsumptionChanges retains revisions/reasons; ConsumptionSubmissions and ConsumptionImportBatches provide atomic request/selection replay. StockMovements gains branch-safe ConsumptionId and revision links for FEFO debits and exact-lot reversal credits. The shared branch write lock protects consumption against billing and receipt races. See [Consumption](consumption.md).
+
 ## Current billing schema (Phase 3)
 
 Invoices, InvoiceLines, PaymentReceipts and PaymentAllocations are implemented. Branches adds InvoiceSequence and ReceiptSequence. Money uses integer minor units; invoice identity/price snapshots become immutable on issue. Composite branch foreign keys, request-key/number uniqueness, version tokens and serializable branch transactions enforce collection and allocation integrity. Corrections retain documents and mark allocations reversed. See [Phase 3](phase-3.md) for the calculation, ledger, migration and API rules.
 
-The remaining broad domain proposal below remains a roadmap; loyalty, vendor/purchase/consumption inventory and payroll accounting tables remain proposed. Where the proposal differs from the implemented billing tables, the Phase 3 schema and EF migrations are authoritative.
+The remaining broad domain proposal below remains a roadmap; loyalty, supplier payment allocation, automated service recipes and payroll accounting tables remain proposed. Where the proposal differs from the implemented billing tables, the Phase 3 schema and EF migrations are authoritative.
 
 ## Identity and branch foundation (Phase 1)
 
@@ -156,3 +164,7 @@ SalonService now retains source system/ID, metadata and a branch-scoped ServiceI
 `Coupons`, `Memberships`, `ServiceReminders`, `SalaryEntries`, `BranchSettings`, `BranchHolidays`, `ProviderCommissions` and `ProviderDocuments` persist the screenshot-driven administration flows. Employee adds private Owner profile/account metadata; Branch adds a versioned contact/hours/local-logo profile. Same-branch foreign keys, reserved natural keys, request IDs and concurrency versions protect writes. Salary stores original employee labels; uploaded blobs are protected database records, not public assets. See [add-and-manage.md](add-and-manage.md).
 
 `ManagementBranchDefaults` initializes previously added blank salon labels and zero/zero branch hours without overwriting valid operator values. The existing development database is backed up before upgrade. SQL Server scripts are generated/model-checked and need live execution verification.
+
+## Daily report read model
+
+Daily report derives event-day flows and as-of closing balances from Invoices/InvoiceLines, PaymentReceipts and PaymentAllocations under a serializable read transaction. Branch/currency boundaries and UTC timestamps are retained. No new tables or financial mutations are introduced. Original payment payloads distinguish receipt-time invoice collections from advances; later allocation events do not create new money. See [Daily report](daily-report.md).

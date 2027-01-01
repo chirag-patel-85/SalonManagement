@@ -1,6 +1,6 @@
 # Add stock / vendor purchases
 
-Products navigation now includes Add stock alongside Current stocks and Product list. The owner records supplier purchases through a form, reviews authoritative server totals, then confirms the receipt. Existing branch login, CSRF, local assets, shared dialogs/autocomplete and the established design system are retained.
+Products navigation now includes Add stock alongside Current stocks, Product list and [Vendors](vendors.md). The owner records supplier purchases through a form, reviews authoritative server totals, then confirms the receipt. Existing branch login, CSRF, local assets, shared dialogs/autocomplete and the established design system are retained.
 
 ## Form and workflow
 
@@ -32,7 +32,7 @@ Catalogue MRP and future billing sale price are retained by default. An explicit
 
 Issued product bills consume received lots through the existing earliest-expiry allocation; void restores the same lots. Stock history retains purchase credits, bill debits and void credits with links to the appropriate saved document. Purchase date is shown for purchase movements while CreatedAtUtc retains actual posting time.
 
-Posted receipts cannot be edited/deleted through this increment. Purchase returns, supplier corrections, later payments, vendor management, tax profiles and purchase-history import/export remain separate work. Opening-stock imports stay separate and do not manufacture purchase receipts.
+Posted receipts cannot be edited/deleted through this increment. Purchase returns, supplier corrections, later payments, tax profiles and purchase-history import/export remain separate work. Opening-stock imports stay separate and do not manufacture purchase receipts.
 
 ## Persistence and permissions
 
@@ -56,3 +56,5 @@ Local pre-upgrade backup: `App_Data/salon-development.pre-purchases-backup.db`. 
 ## Verification
 
 Eleven integration tests cover quote isolation, authoritative totals, atomic stock/history, duplicate/replayed invoices, vendor lookup/version/contact, due/credit and payment validation, explicit price updates/lot exports, fractional quantities, invalid/stale input rollback, concurrent submissions, branch/role/CSRF and billing issue/void against received lots. Seven UI tests cover autocomplete, multiple rows, server review/confirm, retained errors/retry keys, receipt deep links and Owner permissions. Final suite/build/migration/API evidence is in verification.md.
+
+Vendor directory management is now implemented in [Vendors](vendors.md). Receipt profiles and Add Stock preselection share stable vendor IDs; posted snapshots remain immutable.

@@ -36,6 +36,9 @@ public sealed class StockLot : BranchRecord
 
 public sealed class StockMovement : BranchRecord
 {
+    public Guid? ConsumptionId { get; set; }
+    public ProductConsumption? Consumption { get; set; }
+    public int ConsumptionRevision { get; set; }
     public Guid LotId { get; set; }
     public StockLot Lot { get; set; } = null!;
     public decimal DeltaQuantity { get; set; }

@@ -16,7 +16,7 @@ partial class SalonDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261231115836_VendorPurchases";
+    public override string LastMigrationId => "20270101045039_ProductConsumption";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -917,6 +917,97 @@ partial class SalonDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("ClientImportBatches");
             });
 
+        modelBuilder.Entity("SalonManagement.Domain.ConsumptionChange", b =>
+            {
+                b.HasBaseType("SalonManagement.Domain.BranchRecord");
+
+                b.Property<Guid>("ConsumptionId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("Reason")
+                    .IsRequired()
+                    .HasMaxLength(500)
+                    .HasColumnType("nvarchar(500)");
+
+                b.Property<int>("Revision")
+                    .HasColumnType("int");
+
+                b.Property<string>("SnapshotJson")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<string>("UserId")
+                    .IsRequired()
+                    .HasMaxLength(450)
+                    .HasColumnType("nvarchar(450)");
+
+                b.HasIndex("BranchId", "ConsumptionId", "Revision")
+                    .IsUnique()
+                    .HasFilter("[ConsumptionId] IS NOT NULL AND [Revision] IS NOT NULL");
+
+                b.ToTable("ConsumptionChanges");
+            });
+
+        modelBuilder.Entity("SalonManagement.Domain.ConsumptionImportBatch", b =>
+            {
+                b.HasBaseType("SalonManagement.Domain.BranchRecord");
+
+                b.Property<DateTime?>("CommittedAtUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<string>("FileName")
+                    .IsRequired()
+                    .HasMaxLength(150)
+                    .HasColumnType("nvarchar(150)");
+
+                b.Property<int>("ImportedCount")
+                    .HasColumnType("int");
+
+                b.Property<Guid?>("RequestId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("RowsJson")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<string>("SelectionJson")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<string>("UserId")
+                    .IsRequired()
+                    .HasMaxLength(450)
+                    .HasColumnType("nvarchar(450)");
+
+                b.HasIndex("BranchId", "RequestId")
+                    .IsUnique()
+                    .HasFilter("[RequestId] IS NOT NULL");
+
+                b.ToTable("ConsumptionImportBatches");
+            });
+
+        modelBuilder.Entity("SalonManagement.Domain.ConsumptionSubmission", b =>
+            {
+                b.HasBaseType("SalonManagement.Domain.BranchRecord");
+
+                b.Property<string>("PayloadJson")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<string>("RecordIdsJson")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<Guid>("RequestId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.HasIndex("BranchId", "RequestId")
+                    .IsUnique()
+                    .HasFilter("[RequestId] IS NOT NULL");
+
+                b.ToTable("ConsumptionSubmissions");
+            });
+
         modelBuilder.Entity("SalonManagement.Domain.Coupon", b =>
             {
                 b.HasBaseType("SalonManagement.Domain.BranchRecord");
@@ -1616,6 +1707,110 @@ partial class SalonDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("PaymentReceipts");
             });
 
+        modelBuilder.Entity("SalonManagement.Domain.ProductConsumption", b =>
+            {
+                b.HasBaseType("SalonManagement.Domain.BranchRecord");
+
+                b.Property<string>("AssignedBy")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("nvarchar(200)");
+
+                b.Property<string>("ChangeReason")
+                    .IsRequired()
+                    .HasMaxLength(500)
+                    .HasColumnType("nvarchar(500)");
+
+                b.Property<DateTime>("ConsumedAtUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<string>("ImportFingerprint")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("nvarchar(64)");
+
+                b.Property<decimal>("PackQuantity")
+                    .HasPrecision(28, 12)
+                    .HasColumnType("decimal(28,12)");
+
+                b.Property<decimal>("PackSize")
+                    .HasPrecision(28, 12)
+                    .HasColumnType("decimal(28,12)");
+
+                b.Property<Guid>("ProductId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("ProductName")
+                    .IsRequired()
+                    .HasMaxLength(300)
+                    .HasColumnType("nvarchar(300)");
+
+                b.Property<string>("ProviderCode")
+                    .IsRequired()
+                    .HasMaxLength(30)
+                    .HasColumnType("nvarchar(30)");
+
+                b.Property<Guid?>("ProviderId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("ProviderName")
+                    .IsRequired()
+                    .HasMaxLength(120)
+                    .HasColumnType("nvarchar(120)");
+
+                b.Property<decimal>("Quantity")
+                    .HasPrecision(28, 12)
+                    .HasColumnType("decimal(28,12)");
+
+                b.Property<string>("QuantityKind")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("nvarchar(20)");
+
+                b.Property<string>("RecordedByUserId")
+                    .IsRequired()
+                    .HasMaxLength(450)
+                    .HasColumnType("nvarchar(450)");
+
+                b.Property<string>("Remarks")
+                    .IsRequired()
+                    .HasMaxLength(2000)
+                    .HasColumnType("nvarchar(2000)");
+
+                b.Property<int>("Revision")
+                    .HasColumnType("int");
+
+                b.Property<string>("SourceMetadataJson")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<string>("SourceRecordId")
+                    .HasMaxLength(200)
+                    .HasColumnType("nvarchar(200)");
+
+                b.Property<string>("SourceSystem")
+                    .IsRequired()
+                    .HasMaxLength(80)
+                    .HasColumnType("nvarchar(80)");
+
+                b.Property<string>("Unit")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("nvarchar(20)");
+
+                b.HasIndex("BranchId", "ConsumedAtUtc");
+
+                b.HasIndex("BranchId", "ProductId");
+
+                b.HasIndex("BranchId", "ProviderId");
+
+                b.HasIndex("BranchId", "SourceSystem", "SourceRecordId")
+                    .IsUnique()
+                    .HasFilter("[SourceRecordId] IS NOT NULL");
+
+                b.ToTable("ProductConsumptions");
+            });
+
         modelBuilder.Entity("SalonManagement.Domain.ProductImportBatch", b =>
             {
                 b.HasBaseType("SalonManagement.Domain.BranchRecord");
@@ -1658,6 +1853,21 @@ partial class SalonDbContextModelSnapshot : ModelSnapshot
             {
                 b.HasBaseType("SalonManagement.Domain.BranchRecord");
 
+                b.Property<string>("Address")
+                    .IsRequired()
+                    .HasMaxLength(1000)
+                    .HasColumnType("nvarchar(1000)");
+
+                b.Property<string>("CompanyDetails")
+                    .IsRequired()
+                    .HasMaxLength(4000)
+                    .HasColumnType("nvarchar(4000)");
+
+                b.Property<string>("Email")
+                    .IsRequired()
+                    .HasMaxLength(254)
+                    .HasColumnType("nvarchar(254)");
+
                 b.Property<string>("GstNumber")
                     .IsRequired()
                     .HasMaxLength(30)
@@ -1678,9 +1888,30 @@ partial class SalonDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(30)
                     .HasColumnType("nvarchar(30)");
 
+                b.Property<string>("SourceMetadataJson")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("nvarchar(max)")
+                    .HasDefaultValue("{}");
+
+                b.Property<string>("SourceRecordId")
+                    .HasMaxLength(200)
+                    .HasColumnType("nvarchar(200)");
+
+                b.Property<string>("SourceSystem")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(80)
+                    .HasColumnType("nvarchar(80)")
+                    .HasDefaultValue("salon-workspace");
+
                 b.HasIndex("BranchId", "NormalizedPhone")
                     .IsUnique()
                     .HasFilter("[NormalizedPhone] IS NOT NULL");
+
+                b.HasIndex("BranchId", "SourceSystem", "SourceRecordId")
+                    .IsUnique()
+                    .HasFilter("[SourceRecordId] IS NOT NULL");
 
                 b.ToTable("ProductVendors");
             });
@@ -2085,6 +2316,12 @@ partial class SalonDbContextModelSnapshot : ModelSnapshot
             {
                 b.HasBaseType("SalonManagement.Domain.BranchRecord");
 
+                b.Property<Guid?>("ConsumptionId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<int>("ConsumptionRevision")
+                    .HasColumnType("int");
+
                 b.Property<decimal>("DeltaQuantity")
                     .HasPrecision(28, 12)
                     .HasColumnType("decimal(28,12)");
@@ -2112,6 +2349,8 @@ partial class SalonDbContextModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .HasMaxLength(200)
                     .HasColumnType("nvarchar(200)");
+
+                b.HasIndex("BranchId", "ConsumptionId");
 
                 b.HasIndex("BranchId", "InvoiceId");
 
@@ -2298,6 +2537,44 @@ partial class SalonDbContextModelSnapshot : ModelSnapshot
                     .HasFilter("[VendorId] IS NOT NULL AND [NormalizedInvoiceNumber] IS NOT NULL");
 
                 b.ToTable("StockPurchases");
+            });
+
+        modelBuilder.Entity("SalonManagement.Domain.VendorImportBatch", b =>
+            {
+                b.HasBaseType("SalonManagement.Domain.BranchRecord");
+
+                b.Property<DateTime?>("CommittedAtUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<string>("FileName")
+                    .IsRequired()
+                    .HasMaxLength(150)
+                    .HasColumnType("nvarchar(150)");
+
+                b.Property<Guid?>("RequestId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("RowsJson")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<int>("SavedCount")
+                    .HasColumnType("int");
+
+                b.Property<string>("SelectionJson")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<string>("UserId")
+                    .IsRequired()
+                    .HasMaxLength(450)
+                    .HasColumnType("nvarchar(450)");
+
+                b.HasIndex("BranchId", "RequestId")
+                    .IsUnique()
+                    .HasFilter("[RequestId] IS NOT NULL");
+
+                b.ToTable("VendorImportBatches");
             });
 
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -2528,6 +2805,18 @@ partial class SalonDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("ImportBatch");
             });
 
+        modelBuilder.Entity("SalonManagement.Domain.ConsumptionChange", b =>
+            {
+                b.HasOne("SalonManagement.Domain.ProductConsumption", "Consumption")
+                    .WithMany()
+                    .HasForeignKey("BranchId", "ConsumptionId")
+                    .HasPrincipalKey("BranchId", "Id")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.Navigation("Consumption");
+            });
+
         modelBuilder.Entity("SalonManagement.Domain.Employee", b =>
             {
                 b.HasOne("SalonManagement.Infrastructure.ApplicationUser", null)
@@ -2617,6 +2906,26 @@ partial class SalonDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
 
                 b.Navigation("Client");
+            });
+
+        modelBuilder.Entity("SalonManagement.Domain.ProductConsumption", b =>
+            {
+                b.HasOne("SalonManagement.Domain.StockProduct", "Product")
+                    .WithMany()
+                    .HasForeignKey("BranchId", "ProductId")
+                    .HasPrincipalKey("BranchId", "Id")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("SalonManagement.Domain.Employee", "Provider")
+                    .WithMany()
+                    .HasForeignKey("BranchId", "ProviderId")
+                    .HasPrincipalKey("BranchId", "Id")
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                b.Navigation("Product");
+
+                b.Navigation("Provider");
             });
 
         modelBuilder.Entity("SalonManagement.Domain.ProviderCommission", b =>
@@ -2729,6 +3038,12 @@ partial class SalonDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("SalonManagement.Domain.StockMovement", b =>
             {
+                b.HasOne("SalonManagement.Domain.ProductConsumption", "Consumption")
+                    .WithMany()
+                    .HasForeignKey("BranchId", "ConsumptionId")
+                    .HasPrincipalKey("BranchId", "Id")
+                    .OnDelete(DeleteBehavior.Restrict);
+
                 b.HasOne("SalonManagement.Domain.Invoice", "Invoice")
                     .WithMany()
                     .HasForeignKey("BranchId", "InvoiceId")
@@ -2747,6 +3062,8 @@ partial class SalonDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("BranchId", "PurchaseId")
                     .HasPrincipalKey("BranchId", "Id")
                     .OnDelete(DeleteBehavior.Restrict);
+
+                b.Navigation("Consumption");
 
                 b.Navigation("Invoice");
 

@@ -32,7 +32,7 @@ internal static class PurchaseEndpoints
         var (number, size) = Paging(page, pageSize); var count = await query.CountAsync(); var items = await query.OrderBy(x => x.Name).ThenBy(x => x.Id).Skip((number - 1) * size).Take(size).ToListAsync();
         return Results.Ok(new PageResult<object>(items.Select(VendorView).ToList(), count, number, size));
     }
-    static async Task<IResult> List(string? q, Guid? vendorId, int? page, int? pageSize, HttpContext c, SalonDbContext db) {
+    internal static async Task<IResult> List(string? q, Guid? vendorId, int? page, int? pageSize, HttpContext c, SalonDbContext db) {
         var query = db.StockPurchases.AsNoTracking().Where(x => x.BranchId == Branch(c).Id);
         if (vendorId != null) query = query.Where(x => x.VendorId == vendorId);
         if (!string.IsNullOrWhiteSpace(q)) { var text = q.Trim().ToUpperInvariant(); query = query.Where(x => x.InvoiceNumber.ToUpper().Contains(text) || x.VendorName.ToUpper().Contains(text) || x.VendorPhone.Contains(text)); }
@@ -47,7 +47,7 @@ internal static class PurchaseEndpoints
         Check(input.AmountPaid == 0 || input.PaymentMethod == "Cash" || Clean(input.PaymentReference).Length > 0, "Enter a payment reference for a non-cash payment.");
         ProductVendor vendor;
         if (input.VendorId != null) { vendor = await Find<ProductVendor>(db, b.Id, input.VendorId.Value); Version(vendor, input.VendorVersion); Check(vendor.IsActive, "Choose an active vendor.", 409); }
-        else { Check(Clean(input.VendorName).Length > 0, "Enter the new vendor name."); var phone = Phone(input.VendorPhone); Check(!await db.ProductVendors.AnyAsync(x => x.BranchId == b.Id && x.NormalizedPhone == phone), "This vendor contact already exists. Select the vendor from autocomplete.", 409); vendor = new ProductVendor { BranchId = b.Id, Name = Clean(input.VendorName), Phone = Clean(input.VendorPhone), NormalizedPhone = phone, GstNumber = Clean(input.VendorGstNumber) }; }
+        else { Check(Clean(input.VendorName).Length > 0, "Enter the new vendor name."); var phone = Phone(input.VendorPhone); Check(!await db.ProductVendors.AnyAsync(x => x.BranchId == b.Id && x.NormalizedPhone == phone), "This vendor contact already exists. Select it from autocomplete, or restore the archived vendor in Vendors.", 409); vendor = new ProductVendor { BranchId = b.Id, Name = Clean(input.VendorName), Phone = Clean(input.VendorPhone), NormalizedPhone = phone, GstNumber = Clean(input.VendorGstNumber) }; }
         var number = Clean(input.InvoiceNumber); var normalized = number.ToUpperInvariant(); Check(!await db.StockPurchases.AnyAsync(x => x.BranchId == b.Id && x.VendorId == vendor.Id && x.NormalizedInvoiceNumber == normalized), "This vendor invoice is already recorded.", 409);
         var p = new StockPurchase { BranchId = b.Id, RequestId = input.RequestId, VendorId = vendor.Id, Vendor = vendor, VendorName = vendor.Name, VendorPhone = vendor.Phone, VendorGstNumber = vendor.GstNumber, InvoiceNumber = number, NormalizedInvoiceNumber = normalized, PurchasedOn = input.PurchasedOn, CurrencyCode = b.CurrencyCode,
             DiscountKind = input.DiscountKind, DiscountValue = input.DiscountValue, TaxPercent = input.TaxPercent, ShippingMinor = Minor(input.Shipping), PaidMinor = Minor(input.AmountPaid), PaymentMethod = input.PaymentMethod, PaymentReference = Clean(input.PaymentReference), Notes = Clean(input.Notes), UpdatedProductPrices = input.UpdateProductPrices };
