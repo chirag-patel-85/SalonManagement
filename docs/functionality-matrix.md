@@ -56,7 +56,7 @@ All report screens below are **Planned**, Phase **7**, with supporting reconcili
 | ID | Report | Filters / measures |
 |---|---|---|
 | R01 | Daily report | Implemented core: inclusive dates/currency, service/product sales, discount/exclusive tax, receipts, advances/allocations, opening/closing dues and method totals; correction-date reversals, paged source links, XLSX/CSV/JSON exports. Unsupported billing/app categories explicitly unavailable. See daily-report.md. |
-| R02 | Day summary | Date; sales categories and totals. |
+| R02 | Day summary | Implemented core: 23 metric rows using Daily report totals, completed-appointment distinct/new-client counts, expense totals, date/currency filters, search/sort/pagination and XLSX/CSV/JSON exports. Unsupported ledger fields explicit. See day-summary.md. |
 | R03 | Billing report | Date, provider, service; invoice, client, amount, paid/due, items, user. |
 | R04 | Enquiry report | Date, type/source/status/representative; lead follow-up and conversion. |
 | R05 | Provider report | Date, provider, item type; sales, allocated services and commission. |

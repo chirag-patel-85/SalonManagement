@@ -6,7 +6,7 @@ Reports → Daily report is an Owner-only branch report derived from the existin
 
 The initial range is today in the selected branch timezone. Filter by inclusive From/To dates, Clear back to today, choose Last 7 days or Refresh the applied report. A range may contain 1–366 days, from 1900 through the branch’s current date. Dates with no events still appear with zero flows and retained closing balances. Today stops at the report generation timestamp; earlier days use local day end.
 
-Each report includes one currency. When records contain more than one currency, select the recorded currency before applying the filters. Amounts from different currencies are never added. The header and exports retain currency, branch, timezone and generation timestamp. Inputs preserve their values after errors. Export always uses the applied dates/currency, even if draft input values have been edited but not filtered.
+Each report includes one currency. When billing, receipt or active expense records contain more than one currency, select the recorded currency before applying the filters. A currency used only by expenses has zero billing/payment flows. Amounts from different currencies are never added. The header and exports retain currency, branch, timezone and generation timestamp. Inputs preserve their values after errors. Export always uses the applied dates/currency, even if draft input values have been edited but not filtered.
 
 Click a date or View activity for paged sales, collection and allocation events. Filter this activity to invoices/voids, receipts/reversals or allocations/advance use. Links open the exact local invoice or payment receipt in Billing, including reversed/void documents. Billing now accepts `#/workspace/billing?payment=<receipt ID>` in addition to existing invoice links. Activity amounts belong to the displayed event type; they must not all be summed as cash.
 
@@ -50,3 +50,5 @@ XLSX, CSV and JSON export the entire applied range, all daily rows, totals and c
 Owner role, selected branch and assigned-branch authorization apply to every endpoint. Source records from other branches/currencies are excluded. Export writes an audit event; report reads/exports never alter invoices, receipts, allocations, stock, vendor purchases or balances. No schema migration is needed for Daily report.
 
 See [verification](verification.md) for automated and local API evidence. Real source report reconciliation requires the original transaction data; no report or source financial workbook was supplied for this increment.
+
+[Day summary](day-summary.md) is now a second Reports tab using these financial totals, plus completed-appointment client counts and current expense totals. Applied date/currency scope carries between the tabs.

@@ -168,3 +168,7 @@ SalonService now retains source system/ID, metadata and a branch-scoped ServiceI
 ## Daily report read model
 
 Daily report derives event-day flows and as-of closing balances from Invoices/InvoiceLines, PaymentReceipts and PaymentAllocations under a serializable read transaction. Branch/currency boundaries and UTC timestamps are retained. No new tables or financial mutations are introduced. Original payment payloads distinguish receipt-time invoice collections from advances; later allocation events do not create new money. See [Daily report](daily-report.md).
+
+## Day summary read model
+
+Day summary reuses the Daily report financial reader and combines branch-wide completed Appointment start dates with active Expenses by SpentOn/currency in one shared serializable read transaction. Distinct clients across the range and first known completed visits define the client rows. It adds no schema or ledger writes. See [Day summary](day-summary.md).

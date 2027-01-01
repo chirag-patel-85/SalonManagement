@@ -20,5 +20,10 @@
 .report-detail-table { min-width: 900px; }
 .report-detail-table td { max-width: 280px; white-space: normal; overflow-wrap: anywhere; }
 .report-detail-table td:last-child { display: flex; flex-wrap: wrap; gap: 14px; }
+.day-summary-table { width: 100%; min-width: 440px; }
+.day-summary-table tbody th { width: 52%; white-space: normal; overflow-wrap: anywhere; }
+.day-summary-table tbody small { display: block; margin-top: 8px; color: var(--muted); font-size: 13px; font-weight: 400; line-height: 1.6; }
+.day-summary-table td { font-variant-numeric: tabular-nums; white-space: normal; min-width: 180px; }
+.summary-tax { display: grid; gap: 8px; }
 @media(max-width:1050px) { .report-filters, .report-stats { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 @media(max-width:600px) { .report-filters { grid-template-columns: minmax(0,1fr); padding: 18px; } .report-stats { margin: 18px; gap: 12px; } .report-stats article { padding: 14px; } .report-stats article strong { font-size: 19px; } .report-scope,.report-opening,.report-balance-note,.report-notes { margin: 18px; } }
