@@ -60,8 +60,8 @@ All report screens below are **Planned**, Phase **7**, with supporting reconcili
 | R03 | Billing report | Implemented core: invoice dates, service-ID/recorded-provider autocomplete, current paid/pending and receipt links, status/search/sort/pagination, issued-only totals and XLSX/CSV/JSON exports. Whole-bill scope and unavailable issuing-user identity explicit. See billing-report.md. |
 | R04 | Enquiry report | Date, type/source/status/representative; lead follow-up and conversion. |
 | R05 | Provider report | Implemented: completed appointment service items, date/provider/type filters, search/sort/pagination, exact client and related enquiry links, all-match saved-price totals, XLSX/CSV/JSON export. Price is an appointment estimate; earned commission unavailable. See service-provider-report.md. |
-| R06 | Received pending payments | Receipt date, invoice/client, method and amount. |
-| R07 | History | Appointment, invoice and wallet activity; searchable views. |
+| R06 | Received pending payments | Implemented: earlier-day direct invoice collections, optional receipt dates/currency/status, search/sort/pagination, original/current/reversed totals, exact invoice/receipt review and reversal links, XLSX/CSV/JSON all-match exports. No physical payment deletion. See received-pending-payments.md. |
+| R07 | History | Implemented: appointment and invoice history plus explicitly labelled client advance receipt history; dates/search/sort/pagination, grouped current balances, exact appointment/invoice/receipt links and XLSX/CSV/JSON exports. Separate wallet ledger and appointment deposits remain unavailable. See history-report.md. |
 | R08 | Balance report | Date/payment mode; agreed opening/closing and movement definitions. |
 | R09 | Additional report index | Navigation to detailed reports; no separate financial calculation. |
 | R10 | Attendance report | Employee type, person, month/year, in/out and adjustments. |

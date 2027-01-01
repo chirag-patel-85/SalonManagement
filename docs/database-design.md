@@ -180,3 +180,11 @@ Billing report reads saved Invoices/InvoiceLines and PaymentAllocations/PaymentR
 ## Service provider report read model
 
 Reads Completed AppointmentItems and their saved ProviderId/ServiceId snapshots, Appointment.ClientId and explicit Enquiry.ClientId relationships in a serializable snapshot. Item-local start dates define rows; prices retain decimal(19,4). Employee/client contact metadata is current. No earned commission/currency history is invented and no schema is added. See [service-provider-report.md](service-provider-report.md).
+
+## Received pending payments read model
+
+Reads original direct PaymentAllocations with PaymentReceipts and Invoices, using the original request/payload evidence shared with Daily report. Earlier branch-local invoice issue dates define later collections; receipt timestamps filter the cohort. Saved client/contact, receipt corrections and allocation releases remain separate. No schema or mutation endpoint is added. See [received-pending-payments.md](received-pending-payments.md).
+
+## History report read model
+
+History joins Appointments/AppointmentItems/Clients to invoices only by explicit AppointmentId. It reuses Billing report current allocation calculations and retains separately grouped invoice currencies. Client advance history reads receipt cohorts and allocation/release records, not a new wallet ledger. No schema is added; exact appointment deep links use existing authorization/lifecycle routes. See [history-report.md](history-report.md).

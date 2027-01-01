@@ -19,6 +19,7 @@ internal sealed record DailyReportEvent(string Id,string Kind,DateOnly Date,Date
 internal sealed record DailyReportResult(DateOnly From,DateOnly To,string CurrencyCode,string TimeZoneId,DateTime GeneratedAtUtc,decimal OpeningPendingPayment,decimal OpeningUnusedAdvance,List<DailyReportRow> Rows,DailyReportRow Totals,List<DailyReportEvent> Events);
 internal static class DailyReport
 {
+    internal static Guid? OriginalInvoice(PaymentReceipt p) { try { using var json=JsonDocument.Parse(p.CreatePayload); if((json.RootElement.TryGetProperty("InvoiceId",out var id) || json.RootElement.TryGetProperty("invoiceId",out id)) && id.ValueKind==JsonValueKind.String && Guid.TryParse(id.GetString(),out var value))return value; } catch(JsonException) { } return null; }
     public static DailyReportResult Build(DateOnly from,DateOnly to,string currency,Branch branch,DateTime asOf,List<Invoice> invoices,List<PaymentReceipt> receipts,List<PaymentAllocation> allocations)
     {
         var zone=TimeZoneInfo.FindSystemTimeZoneById(branch.TimeZoneId);
@@ -31,7 +32,6 @@ internal static class DailyReport
             void Sale(DateTime at,int sign) { var a=At(at);if(a==null)return; a.Service+=sign*i.Lines.Where(l=>l.ServiceId!=null).Sum(l=>(decimal)l.TotalMinor);a.Product+=sign*i.Lines.Where(l=>l.ProductId!=null).Sum(l=>(decimal)l.TotalMinor);a.Subtotal+=sign*(decimal)i.SubtotalMinor;a.Discount+=sign*(decimal)i.DiscountMinor;a.Tax+=sign*(decimal)i.TaxMinor;a.Sales+=sign*(decimal)i.TotalMinor;if(sign>0)a.Invoices++;else a.Voids++;Event(i.Id+":"+(sign>0?"issue":"void"),sign>0?"Invoice issued":"Invoice voided",at,i.Id,null,i.Number,i.ClientName,sign*(decimal)i.TotalMinor,reason:sign>0?"":i.VoidReason); }
             Sale(i.IssuedAtUtc!.Value,1);if(i.VoidedAtUtc!=null)Sale(i.VoidedAtUtc.Value,-1);
         }
-        Guid? OriginalInvoice(PaymentReceipt p) { try { using var json=JsonDocument.Parse(p.CreatePayload); if((json.RootElement.TryGetProperty("InvoiceId",out var id) || json.RootElement.TryGetProperty("invoiceId",out id)) && id.ValueKind==JsonValueKind.String && Guid.TryParse(id.GetString(),out var value))return value; } catch(JsonException) { } return null; }
         var origins=receipts.ToDictionary(x=>x.Id,OriginalInvoice);
         var direct=allocations.Where(x=>receiptMap.TryGetValue(x.PaymentReceiptId,out var p) && x.RequestId==p.RequestId && origins[p.Id]==x.InvoiceId).GroupBy(x=>x.PaymentReceiptId).ToDictionary(g=>g.Key,g=>g.ToList());
         foreach(var p in receipts) {

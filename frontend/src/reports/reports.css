@@ -39,3 +39,15 @@
 .provider-enquiry-link { margin: 8px 0; }
 @media(max-width:1050px) { .report-filters, .report-stats { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 @media(max-width:600px) { .report-filters { grid-template-columns: minmax(0,1fr); padding: 18px; } .report-stats { margin: 18px; gap: 12px; } .report-stats article { padding: 14px; } .report-stats article strong { font-size: 19px; } .report-scope,.report-opening,.report-balance-note,.report-notes { margin: 18px; } }
+
+.received-report-table { min-width: 1100px; }
+.received-report-table td { max-width: 280px; white-space: normal; overflow-wrap: anywhere; }
+.received-report-table small { display: block; margin-top: 6px; }
+.received-report-table tfoot { font-weight: 700; background: var(--surface, #f7f5f0); }
+
+.history-report-table { min-width: 1700px; }
+.history-credit-table { min-width: 1250px; }
+.history-report-table td { max-width: 300px; white-space: normal; overflow-wrap: anywhere; }
+.history-report-table small { display: block; margin-top: 6px; }
+.history-payment { margin: 8px 0; }
+.history-totals { padding: 16px; border: 1px solid var(--border); border-radius: 12px; }

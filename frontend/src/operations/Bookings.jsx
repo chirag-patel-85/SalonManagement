@@ -78,9 +78,16 @@ function AppointmentDetail({ appointment, branch, onClose, onEdit, onChanged }) 
   </div></Dialog>;
 }
 
+function LinkedAppointment({ id, branch, onClose, onEdit, onChanged }) {
+  const remote = useRemote(`/operations/appointments/${encodeURIComponent(id)}`);
+  return remote.data ? <AppointmentDetail appointment={remote.data} branch={branch} onClose={onClose} onEdit={() => onEdit(remote.data)} onChanged={onChanged}/> : <Dialog title="Linked appointment" onClose={onClose}><ErrorBox message={remote.error}/>{remote.loading && <Busy/>}</Dialog>;
+}
+
 export default function Bookings({ session, calendar = false }) {
   const branch = session.selectedBranch; const [date, setDate] = useState(branchToday(branch.timeZoneId)); const [mode, setMode] = useState(calendar ? 'week' : 'list');
   const [provider, setProvider] = useState(''); const [status, setStatus] = useState(''); const [refresh, setRefresh] = useState(0); const [detail, setDetail] = useState(null);
+  const [linkedAppointment,setLinkedAppointment] = useState(() => new URLSearchParams(window.location.hash.split('?')[1] || '').get('appointment'));
+  function closeLinkedAppointment() { setLinkedAppointment(null); window.history.replaceState(null,'',window.location.hash.split('?')[0]); }
   const initialClient = new URLSearchParams(window.location.hash.split('?')[1] || '').get('client');
   const [editing, setEditing] = useState(initialClient ? {} : null); const [notice, setNotice] = useState('');
   const range = rangeFor(date, mode); const params = new URLSearchParams({ ...range });
@@ -97,7 +104,7 @@ export default function Bookings({ session, calendar = false }) {
     setEditing(null);
     if (initialClient) window.history.replaceState(null, '', window.location.hash.split('?')[0]);
   }
-  function changed() { closeBooking(); setDetail(null); setNotice('Appointment saved.'); setRefresh(old => old + 1); }
+  function changed() { closeLinkedAppointment(); closeBooking(); setDetail(null); setNotice('Appointment saved.'); setRefresh(old => old + 1); }
   const events = appointments.flatMap(appointment => appointment.items.filter(item => !provider || item.providerId === provider).map(item => ({ ...item, appointment })));
   function eventCard(item, compact = false) { return <button className={`calendar-event status-${item.appointment.status.toLowerCase()} ${compact ? 'compact-event' : ''}`} key={item.id} onClick={() => setDetail(item.appointment)}><span>{timeLabel(item.startsAtUtc, branch.timeZoneId)}{!compact && ` – ${timeLabel(item.endsAtUtc, branch.timeZoneId)}`}</span><strong>{item.appointment.clientName}</strong>{!compact && <small>{item.serviceName} · {item.providerName}</small>}<Badge value={item.appointment.status} /></button>; }
   return <section className="ops-panel booking-panel"><div className="ops-toolbar"><div className="calendar-nav"><button className="icon-button" aria-label="Previous period" onClick={() => move(-1)}><ChevronLeft size={18} /></button><button className="button secondary compact" onClick={() => setDate(branchToday(branch.timeZoneId))}>Today</button><button className="icon-button" aria-label="Next period" onClick={() => move(1)}><ChevronRight size={18} /></button></div>
@@ -114,6 +121,7 @@ export default function Bookings({ session, calendar = false }) {
       return <section key={day} className={`calendar-cell ${day === branchToday(branch.timeZoneId) ? 'is-today' : ''} ${mode === 'month' && day.slice(0, 7) !== date.slice(0, 7) ? 'other-month' : ''}`}><button className="calendar-date-label" onClick={() => { setDate(day); setMode('day'); }}>{dayLabel(day, { weekday: 'short' })}</button>{shown.map(item => eventCard(item, mode === 'month'))}{daily.length > shown.length && <button className="calendar-more" onClick={() => { setDate(day); setMode('day'); }}>+{daily.length - shown.length} more</button>}</section>;
     })}</div>}
     {editing && lookup.data && <BookingForm key={editing.id || 'new'} record={editing.id ? editing : null} initialClient={initialClient} date={date} branch={branch} lookups={lookup.data} onClose={closeBooking} onSaved={changed} />}
+    {linkedAppointment && <LinkedAppointment id={linkedAppointment} branch={branch} onClose={closeLinkedAppointment} onEdit={row=>{closeLinkedAppointment();setEditing(row);}} onChanged={changed}/>}
     {detail && <AppointmentDetail appointment={detail} branch={branch} onClose={() => setDetail(null)} onEdit={() => { setEditing(detail); setDetail(null); }} onChanged={changed} />}
   </section>;
 }
